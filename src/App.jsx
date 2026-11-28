@@ -990,7 +990,6 @@ function TextPage({ id, topic, setTopic }) {
             <div className="rounded-lg bg-gray-1 p-6">
               <div className="text-sm text-txt-2">Продавец</div>
               <div className="mt-1 text-[15px]">{seller.name}<br />ОГРНИП {seller.ogrn}<br />ИНН {seller.inn}<br />{seller.address}</div>
-              <div className="mt-1 text-sm text-txt-2">{seller.reg}</div>
               <div className="mt-2 text-sm"><a href={`mailto:${contacts.email}`} className="underline">{contacts.email}</a></div>
             </div>
           </div>
