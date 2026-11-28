@@ -210,7 +210,7 @@ function SearchBox({ filter, nav }) {
         <Search className="size-5 shrink-0 text-txt-2" />
         <input value={text} onChange={(e) => { setText(e.target.value); setOpen(true); setHi(-1) }} onFocus={() => setOpen(true)} onKeyDown={onKey}
           type="search" role="combobox" aria-expanded={open} aria-controls="search-list" aria-autocomplete="list" aria-label="Поиск корма"
-          placeholder="котята, утка, мелкие породы…" className="w-full min-w-0 bg-transparent text-[16px] outline-none placeholder:text-txt-2 sm:text-[15px] [&::-webkit-search-cancel-button]:hidden" />
+          className="w-full min-w-0 bg-transparent text-[16px] outline-none sm:text-[15px] [&::-webkit-search-cancel-button]:hidden" />
         {text && <button type="button" onClick={() => setText('')} aria-label="Очистить"><X className="size-4 text-txt-2" /></button>}
       </label>
       {open && (
