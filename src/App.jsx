@@ -66,7 +66,7 @@ function Shell() {
     case 'segment': page = <SegmentPage id={route.seg} />; break
     case 'product': page = <ProductPage p={byId(route.id)} />; break
     case 'blog': page = <BlogPage />; break
-    case 'post': page = <PostPage post={posts.find((x) => x.slug === route.slug)} />; break
+
     case 'page': page = <TextPage id={route.page} topic={topic} setTopic={setTopic} />; break
     case 'thanks': page = <ThanksPage nav={nav} />; break
     default: page = <NotFound />
@@ -583,7 +583,7 @@ function PostCard({ p, H = 'h3' }) {
   return (
     <CardLink {...destination} className="group flex min-w-[260px] flex-col rounded-2xl bg-white text-left lg:min-w-0">
       <div className={cn('flex h-[200px] items-center justify-center overflow-hidden rounded-2xl', p.tone)}>
-        <img src={img(p.img)} {...IMG} loading="lazy" alt="" className="h-[160px] w-auto mix-blend-multiply transition group-hover:scale-105" />
+        <img src={p.image || img(p.img)} {...IMG} loading="lazy" alt="" className="h-[160px] w-auto mix-blend-multiply transition group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col pt-4">
         <span className="w-fit rounded-full bg-gray-1 px-2.5 py-0.5 text-xs lowercase">{p.tag}</span>

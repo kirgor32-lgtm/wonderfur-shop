@@ -9,6 +9,7 @@ export const SITE = import.meta.env.VITE_SITE_URL || 'https://kirgor32-lgtm.gith
 const photos = {}
 export const img = (name) => photos[name] || `${BASE}img/p/${name}.webp`
 import generatedPrices from './prices.generated.json'
+import generatedArticles from './articles.generated.json'
 import { catalogEntries, catalogWasSynced } from './crm-catalog.js'
 
 // ⚠️ ЗАГЛУШКИ — заменить перед запуском (поиск: «ЗАГЛУШКА»)
@@ -416,16 +417,11 @@ export const checks = [
   })(),
 ]
 
-export const posts = [
-  { slug: 'kak-ponyat-chto-koshke-podhodit-korm', dzenUrl: 'https://dzen.ru/a/awM6UcxOelSnZ3wl', tag: 'кошки', title: 'Как понять, что кошке подходит корм', text: 'Смотрите на шерсть, стул и вес. Оценивать новый корм стоит через 3–4 недели.', min: 4, tone: 'bg-[#f2f2f2]', img: 'cat-sterile-turkey-lamb', rel: ['cat-sterile-turkey-lamb', 'cat-kitten-turkey-chicken'],
-    body: ['Новый корм оценивают не за день, а за 3–4 недели. Смотрите на шерсть: она должна оставаться блестящей, без перхоти.', 'Второй признак — стул: оформленный, без резкого запаха. Третий — вес: если кошка набирает или худеет, порцию нужно пересчитать.', 'Если появился зуд, рвота или расстройство — покажите питомца ветеринару.'] },
-  { slug: 'skolko-korma-nuzhno-malenkoj-sobake', tag: 'собаки', title: 'Сколько корма нужно маленькой собаке', text: 'Начните с таблицы на упаковке и взвешивайте собаку раз в две недели.', min: 5, tone: 'bg-[#f2f2f2]', img: 'dog-small-turkey-potato', rel: ['dog-small-turkey-potato', 'dog-small-chicken-potato'],
-    body: ['Начните с таблицы на упаковке: дозировка указана по весу собаки.', 'Активным собакам может понадобиться чуть больше, спокойным домоседам — чуть меньше.', 'Взвешивайте собаку раз в две недели и меняйте порцию на 10%, если вес уходит.'] },
-  { slug: 'mkb-struvitnogo-tipa-u-koshek', tag: 'здоровье', title: 'МКБ струвитного типа у кошек: зачем подкислять мочу', text: 'Как работают рационы Urinary и почему их назначает врач.', min: 5, tone: 'bg-[#f2f2f2]', img: 'cat-urinary', rel: ['cat-urinary'],
-    body: ['Струвиты — кристаллы, которые образуются в щелочной моче. Рационы для кошек с МКБ струвитного типа подкисляют мочу: в Wonderfur Urinary для этого добавлены DL-метионин, хлорид аммония и клюква.', 'Тип камней определяет ветеринарный врач по анализу мочи — при оксалатах подкисляющий рацион не подходит.', 'Поэтому такие корма не дают «на всякий случай»: перед переводом кошки обязательно проконсультируйтесь со специалистом.'] },
-  { slug: 'pitanie-posle-sterilizacii-koshki', tag: 'здоровье', title: 'Питание кошки после стерилизации', text: 'Энергии кошке нужно меньше, а аппетит растёт. Как подобрать корм и порцию.', min: 6, tone: 'bg-[#f2f2f2]', img: 'cat-sterile-turkey-duck', rel: ['cat-sterile-turkey-duck', 'cat-sterile-turkey-chicken'],
-    body: ['После стерилизации кошке обычно нужно меньше энергии, а аппетит часто растёт.', `Поэтому переходят на корм для стерилизованных кошек с L-карнитином${segments.sterile.count > 1 ? ` — в линейке Wonderfur таких ${recipes(segments.sterile.count).replace(/^\d+/, WORD[segments.sterile.count] || segments.sterile.count)}, с разными вкусами —` : ''} и следят за порцией.`, 'Переводите на новый корм постепенно, за 7–10 дней.'] },
-]
+export const posts = generatedArticles.map((a, i) => ({
+  slug: `dzen-${a.id || i + 1}`, dzenUrl: a.url, tag: 'Дзен', title: a.title,
+  text: a.excerpt || 'Полная статья опубликована в нашем канале в Дзене.', image: a.image || '',
+  tone: 'bg-[#f2f2f2]', img: 'cat-sterile-turkey-lamb', rel: [], body: [],
+}))
 
 export const contactTopics = [
   { id: 'pick', label: 'Подобрать корм', text: 'Напишите возраст, вес и породу питомца. Подскажем рецепт и фасовку.', done: 'Спасибо, скоро перезвоним и поможем выбрать корм.' },

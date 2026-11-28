@@ -97,7 +97,7 @@ export function routes() {
     ...Object.keys(segments).filter((s) => segments[s].count).map((s) => ({ path: segments[s].path, type: 'segment', seg: s })),
     ...products.map((p) => ({ path: productPath(p), type: 'product', id: p.id })),
     { path: pages.blog.path, type: 'blog' },
-    ...posts.map((p) => ({ path: `blog/${p.slug}/`, type: 'post', slug: p.slug })),
+
     ...['delivery', 'returns', 'about', 'contacts', 'faq', 'privacy', 'consent', 'terms'].map((k) => ({ path: pages[k].path, type: 'page', page: k })),
     { path: 'spasibo/', type: 'thanks' },
   ]
