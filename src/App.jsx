@@ -586,8 +586,7 @@ function PostCard({ p, H = 'h3' }) {
         <img src={p.image || img(p.img)} {...IMG} loading="lazy" alt="" className="h-[160px] w-auto mix-blend-multiply transition group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col pt-4">
-        <span className="w-fit rounded-full bg-gray-1 px-2.5 py-0.5 text-xs lowercase">{p.tag}</span>
-        <H className="mt-3 text-lg font-bold leading-snug">{p.title}</H>
+        <H className="text-lg font-bold leading-snug">{p.title}</H>
         <p className="mt-2 text-sm text-txt-2">{p.text}</p>
         
       </div>
