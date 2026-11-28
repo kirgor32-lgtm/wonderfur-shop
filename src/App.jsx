@@ -594,11 +594,11 @@ function PostCard({ p, H = 'h3' }) {
   )
 }
 
-// Кнопка «Все статьи»: пока ведёт на страницу блога, когда появится канал в Дзене — укажите contacts.dzen
+// Кнопка «Все статьи» ведёт на страницу блога; карточки опубликованных статей открывают Дзен.
 function AllPosts({ className }) {
   const cls = cn('inline-flex h-11 shrink-0 items-center gap-1 rounded-lg bg-gray-1 px-5 text-sm font-semibold transition-colors hover:bg-gray-2', className)
   const inner = <>Все статьи <ChevronRight className="size-4" /></>
-  return contacts.dzen ? <a href={contacts.dzen} target="_blank" rel="noopener" className={cls}>{inner}</a> : <Link to={pages.blog.path} className={cls}>{inner}</Link>
+  return <Link to={pages.blog.path} className={cls}>{inner}</Link>
 }
 
 function BlogStrip() {
