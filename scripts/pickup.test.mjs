@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { pickupPointLabel, pickupPointDelivery, pickupPointsUrl, pointsForMap } from '../src/pickup.js'
+import { pickupPointLabel, pickupPointDelivery, pickupPointsUrl, pointsInBounds } from '../src/pickup.js'
 
 const pickerSource = await readFile(new URL('../src/PickupPicker.jsx', import.meta.url), 'utf8')
 assert.match(pickerSource, /Карта пунктов 5Post/)
@@ -19,7 +19,8 @@ assert.equal(pickupPointDelivery(fp), 'Постамат 5Post, Ленингра�
 assert.equal(pickupPointsUrl('https://crm.example/', 'pk_test'), 'https://crm.example/api/public/pickup-points?key=pk_test')
 assert.equal(pickupPointsUrl('', 'pk_test'), '')
 assert.equal(pickupPointLabel({ name: 'Постамат', address: 'Невский проспект, 1' }), 'Постамат, Невский проспект, 1')
-const many = Array.from({ length: 200 }, (_, i) => ({ id: String(i), lat: 59.9 + i / 10000, lon: 30.3 }))
-assert.equal(pointsForMap(many, [59.9, 30.3]).length, 120)
-assert.equal(pointsForMap(many, [59.9, 30.3])[0].id, '0')
+const many = Array.from({ length: 200 }, (_, i) => ({ id: String(i), lat: 59.9 + (i % 20) / 1000, lon: 30.3 + Math.floor(i / 20) / 1000 }))
+many.push({ id: 'visible-edge', lat: 60.09, lon: 30.49 })
+assert.equal(pointsInBounds(many, { south: 59.8, north: 60.1, west: 30.2, east: 30.5 }).length, 201)
+assert.ok(pointsInBounds(many, { south: 59.8, north: 60.1, west: 30.2, east: 30.5 }).some((p) => p.id === 'visible-edge'))
 console.log('Pickup helpers tests passed')

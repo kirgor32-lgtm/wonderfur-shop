@@ -6,12 +6,9 @@ export const pickupPointLabel = (p) => [p?.name || '5Post', p?.address].filter(B
 
 export const pickupPointDelivery = (p) => pickupPointLabel(p)
 
-export const pointsForMap = (points, center, limit = 120, selectedId = '') => {
-  const [lat, lon] = center || [0, 0]
-  const sorted = [...(points || [])].sort((a, b) => {
-    if (a.id === selectedId) return -1
-    if (b.id === selectedId) return 1
-    return ((a.lat - lat) ** 2 + (a.lon - lon) ** 2) - ((b.lat - lat) ** 2 + (b.lon - lon) ** 2)
-  })
-  return sorted.slice(0, limit)
+export const pointsInBounds = (points, bounds, padding = 0.08) => {
+  if (!bounds) return points || []
+  const latPad = (bounds.north - bounds.south) * padding
+  const lonPad = (bounds.east - bounds.west) * padding
+  return (points || []).filter((p) => p.lat >= bounds.south - latPad && p.lat <= bounds.north + latPad && p.lon >= bounds.west - lonPad && p.lon <= bounds.east + lonPad)
 }

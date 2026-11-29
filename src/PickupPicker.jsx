@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import { Search, LocateFixed, Loader2, MapPin, Clock, List, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { crmConfig } from './crm.js'
-import { pickupPointLabel, pickupPointsUrl, pointsForMap } from './pickup.js'
+import { pickupPointLabel, pickupPointsUrl, pointsInBounds } from './pickup.js'
 
 try { sessionStorage.removeItem('wf-chunk-reload') } catch {}
 const SPB = [59.9386, 30.3141]
@@ -21,6 +21,7 @@ export default function PickupPicker({ value, onChange }) {
   const layer = useRef(null)
   const [points, setPoints] = useState(null)
   const [center, setCenter] = useState(SPB)
+  const [bounds, setBounds] = useState(null)
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
@@ -45,8 +46,14 @@ export default function PickupPicker({ value, onChange }) {
       const m = L.current.map(box.current, { zoomControl: false, renderer: L.current.canvas({ tolerance: 14 }) }).setView(value ? [value.lat, value.lon] : SPB, value ? 15 : 11)
       L.current.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© участники OpenStreetMap' }).addTo(m)
       m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>')
-      m.on('moveend', () => { const c = m.getCenter(); setCenter([c.lat, c.lng]) })
+      const updateView = () => {
+        const c = m.getCenter(), b = m.getBounds()
+        setCenter([c.lat, c.lng])
+        setBounds({ south: b.getSouth(), north: b.getNorth(), west: b.getWest(), east: b.getEast() })
+      }
+      m.on('moveend zoomend', updateView)
       map.current = m
+      updateView()
       setPoints(pts)
     }).catch(() => { if (!off) setMsg('Не удалось загрузить пункты 5Post. Попробуйте позже.') })
     return () => { off = true; map.current?.remove(); map.current = null }
@@ -56,14 +63,14 @@ export default function PickupPicker({ value, onChange }) {
     if (!points || !map.current) return
     layer.current?.remove()
     const g = L.current.layerGroup()
-    for (const p of pointsForMap(points, center, 120, value?.id)) {
+    for (const p of pointsInBounds(points, bounds)) {
       const selected = value?.id === p.id
       L.current.circleMarker([p.lat, p.lon], { radius: selected ? 12 : 8, color: '#fff', weight: selected ? 3 : 2, fillColor: '#e53935', fillOpacity: 1 })
         .bindTooltip(p.name || '5Post').on('click', () => pick(p)).addTo(g)
     }
     g.addTo(map.current)
     layer.current = g
-  }, [points, value, center])
+  }, [points, value, bounds])
 
   const fly = (lat, lon, zoom = 15) => map.current?.flyTo([lat, lon], zoom, { duration: 0.6 })
   const pick = (p) => { onChange(p); fly(p.lat, p.lon, 16); setListOpen(false) }
