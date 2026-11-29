@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css'
 import { Search, LocateFixed, Loader2, MapPin, Clock, List, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { crmConfig } from './crm.js'
-import { pickupPointLabel, pickupPointsUrl } from './pickup.js'
+import { pickupPointLabel, pickupPointsUrl, pointsForMap } from './pickup.js'
 
 try { sessionStorage.removeItem('wf-chunk-reload') } catch {}
 const SPB = [59.9386, 30.3141]
@@ -56,14 +56,14 @@ export default function PickupPicker({ value, onChange }) {
     if (!points || !map.current) return
     layer.current?.remove()
     const g = L.current.layerGroup()
-    for (const p of points) {
+    for (const p of pointsForMap(points, center, 120, value?.id)) {
       const selected = value?.id === p.id
       L.current.circleMarker([p.lat, p.lon], { radius: selected ? 12 : 8, color: '#fff', weight: selected ? 3 : 2, fillColor: '#e53935', fillOpacity: 1 })
         .bindTooltip(p.name || '5Post').on('click', () => pick(p)).addTo(g)
     }
     g.addTo(map.current)
     layer.current = g
-  }, [points, value])
+  }, [points, value, center])
 
   const fly = (lat, lon, zoom = 15) => map.current?.flyTo([lat, lon], zoom, { duration: 0.6 })
   const pick = (p) => { onChange(p); fly(p.lat, p.lon, 16); setListOpen(false) }
