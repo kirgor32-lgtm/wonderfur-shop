@@ -6,7 +6,12 @@ const pickerSource = await readFile(new URL('../src/PickupPicker.jsx', import.me
 assert.match(pickerSource, /Карта пунктов 5Post/)
 assert.match(pickerSource, /Выберите пункт выдачи/)
 assert.match(pickerSource, /Не удалось загрузить пункты 5Post/)
+assert.match(pickerSource, /bg-\[#2b2b30\]/)
+assert.doesNotMatch(pickerSource, /bg-\[#e53935\]/)
 assert.doesNotMatch(pickerSource, /pickup-points\.json|Пятёрочка|Перекрёсток/)
+const appSource = await readFile(new URL('../src/App.jsx', import.meta.url), 'utf8')
+assert.match(appSource, /Вернуться к карте 5Post/)
+assert.match(appSource, /manual \? 'bg-ink text-white/)
 
 const fp = { source: '5post', name: 'Постамат 5Post', address: 'Ленинградская область, Всеволожск, Колтушское шоссе, 5', type: 'POSTAMAT' }
 assert.equal(pickupPointLabel(fp), 'Постамат 5Post, Ленинградская область, Всеволожск, Колтушское шоссе, 5')
