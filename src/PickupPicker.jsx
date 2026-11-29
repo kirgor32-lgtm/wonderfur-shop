@@ -1,18 +1,12 @@
-// Выбор пункта выдачи на карте (как у крупных зоомагазинов): слева поиск и список, справа карта.
-// ДЕМО: на карте магазины «Пятёрочка» и «Перекрёсток» в Петербурге из OpenStreetMap
-// (public/pickup-points.json). Не каждый из них — пункт 5Post. После получения ключа партнёра
-// 5Post список заменяется на настоящие пункты из API 5Post (метод pickupPoints) или их виджет.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import 'leaflet/dist/leaflet.css'
-import { Search, LocateFixed, Loader2, MapPin, Clock } from 'lucide-react'
+import { Search, LocateFixed, Loader2, MapPin, Clock, List, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { crmConfig } from './crm.js'
 import { pickupPointLabel, pickupPointsUrl } from './pickup.js'
 
-try { sessionStorage.removeItem('wf-chunk-reload') } catch {} // карта загрузилась
+try { sessionStorage.removeItem('wf-chunk-reload') } catch {}
 const SPB = [59.9386, 30.3141]
-const brands = { p: { name: 'Пятёрочка', color: '#d6352a' }, x: { name: 'Перекрёсток', color: '#1f7a3d' } }
-const pointColor = (p) => p.source === '5post' ? '#d6352a' : brands[p.b]?.color || '#d6352a'
 const km = (a, b) => {
   const dy = (a[0] - b[0]) * 111.32, dx = (a[1] - b[1]) * 111.32 * Math.cos((a[0] * Math.PI) / 180)
   return Math.hypot(dx, dy)
@@ -31,73 +25,64 @@ export default function PickupPicker({ value, onChange }) {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [source, setSource] = useState('loading')
+  const [listOpen, setListOpen] = useState(false)
 
-  // точки + карта (leaflet грузится только когда открыли этот шаг)
   useEffect(() => {
     let off = false
     const loadPoints = async () => {
       const url = pickupPointsUrl(crmConfig.api, crmConfig.key)
-      if (url) {
-        try {
-          const r = await fetch(url)
-          const data = await r.json()
-          if (r.ok && Array.isArray(data.points) && data.points.length) {
-            setSource(data.stale ? 'fivepost-stale' : 'fivepost')
-            return data.points.map((p) => ({ ...p, source: '5post' }))
-          }
-        } catch { /* ниже загрузится резервная карта магазинов */ }
-      }
-      setSource('fallback')
-      return fetch(`${import.meta.env.BASE_URL}pickup-points.json`).then((r) => r.json())
+      if (!url) throw new Error('API пунктов 5Post не настроен')
+      const response = await fetch(url)
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.json()
+      if (!Array.isArray(data.points)) throw new Error('Некорректный ответ API')
+      setSource(data.stale ? 'fivepost-stale' : 'fivepost')
+      return data.points.map((p) => ({ ...p, source: '5post' }))
     }
     Promise.all([import('leaflet'), loadPoints()]).then(([mod, pts]) => {
       if (off || !box.current) return
       L.current = mod.default || mod
-      const m = L.current.map(box.current, { zoomControl: true, renderer: L.current.canvas({ tolerance: 14 }) }).setView(value ? [value.lat, value.lon] : SPB, value ? 15 : 11)
+      const m = L.current.map(box.current, { zoomControl: false, renderer: L.current.canvas({ tolerance: 14 }) }).setView(value ? [value.lat, value.lon] : SPB, value ? 15 : 11)
       L.current.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© участники OpenStreetMap' }).addTo(m)
       m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>')
       m.on('moveend', () => { const c = m.getCenter(); setCenter([c.lat, c.lng]) })
       map.current = m
       setPoints(pts)
-    }).catch(() => setMsg('Не удалось загрузить карту. Проверьте интернет и откройте окно ещё раз.'))
+    }).catch(() => { if (!off) setMsg('Не удалось загрузить пункты 5Post. Попробуйте позже.') })
     return () => { off = true; map.current?.remove(); map.current = null }
   }, [])
 
-  // метки: перерисовываем при выборе точки
   useEffect(() => {
     if (!points || !map.current) return
     layer.current?.remove()
     const g = L.current.layerGroup()
     for (const p of points) {
-      const sel = value?.id === p.id
-      L.current.circleMarker([p.lat, p.lon], { radius: sel ? 11 : 7, color: sel ? '#1d1c22' : '#fff', weight: sel ? 3 : 1.5, fillColor: pointColor(p), fillOpacity: 1 })
-        .bindTooltip(pointLabel(p)).on('click', () => onChange(p)).addTo(g)
+      const selected = value?.id === p.id
+      L.current.circleMarker([p.lat, p.lon], { radius: selected ? 12 : 8, color: '#fff', weight: selected ? 3 : 2, fillColor: '#e53935', fillOpacity: 1 })
+        .bindTooltip(p.name || '5Post').on('click', () => pick(p)).addTo(g)
     }
     g.addTo(map.current)
     layer.current = g
   }, [points, value])
 
-  const fly = (lat, lon, z = 15) => map.current?.flyTo([lat, lon], z, { duration: 0.6 })
-  const pick = (p) => { onChange(p); fly(p.lat, p.lon, 16) }
-
-  // список: что подходит под текст поиска, ближние к центру карты — выше
+  const fly = (lat, lon, zoom = 15) => map.current?.flyTo([lat, lon], zoom, { duration: 0.6 })
+  const pick = (p) => { onChange(p); fly(p.lat, p.lon, 16); setListOpen(false) }
   const list = useMemo(() => {
     if (!points) return []
-    const t = q.trim().toLowerCase().replace(/ё/g, 'е')
-    const local = t ? points.filter((p) => pointLabel(p).toLowerCase().replace(/ё/g, 'е').includes(t)) : points
-    return (local.length ? local : points).map((p) => ({ ...p, d: km(center, [p.lat, p.lon]) })).sort((a, b) => a.d - b.d).slice(0, 40)
+    const term = q.trim().toLowerCase().replace(/ё/g, 'е')
+    return points.filter((p) => !term || pickupPointLabel(p).toLowerCase().replace(/ё/g, 'е').includes(term))
+      .map((p) => ({ ...p, d: km(center, [p.lat, p.lon]) })).sort((a, b) => a.d - b.d).slice(0, 40)
   }, [points, center, q])
 
-  // поиск адреса (Nominatim / OpenStreetMap, в пределах Петербурга)
   const find = async () => {
-    const t = q.trim()
-    if (t.length < 3) return
+    const term = q.trim()
+    if (term.length < 3) return
     setBusy(true); setMsg('')
     try {
-      const u = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&countrycodes=ru&viewbox=27.5,61.3,32.3,58.8&bounded=1&q=${encodeURIComponent(t)}`
-      const [r] = await (await fetch(u)).json()
-      if (r) fly(+r.lat, +r.lon, 15)
-      else setMsg('Не нашли такой адрес в Петербурге или Ленобласти — попробуйте написать иначе')
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ru&countrycodes=ru&viewbox=27.5,61.3,32.3,58.8&bounded=1&q=${encodeURIComponent(term)}`
+      const [result] = await (await fetch(url)).json()
+      if (result) fly(+result.lat, +result.lon, 15)
+      else setMsg('Не нашли такой адрес — попробуйте написать иначе')
     } catch { setMsg('Поиск адреса сейчас недоступен — подвиньте карту вручную') }
     setBusy(false)
   }
@@ -112,44 +97,29 @@ export default function PickupPicker({ value, onChange }) {
   }
 
   return (
-    <div className="grid gap-3 md:h-[480px] md:grid-cols-[300px_minmax(0,1fr)]">
-      <div ref={box} className="relative z-0 order-1 h-[170px] overflow-hidden rounded-[2px] bg-gray-2 md:order-2 md:h-full">
-        {!points && !msg && <div className="absolute inset-0 flex items-center justify-center"><Loader2 className="size-6 animate-spin text-txt-2" /></div>}
+    <section aria-label="Карта пунктов 5Post" className="wf-pickup relative isolate h-[min(74vh,720px)] min-h-[500px] overflow-hidden rounded-2xl bg-[#e8edf1] md:h-[600px] md:min-h-0">
+      <div ref={box} className="absolute inset-0 z-0" aria-label="Карта пунктов выдачи" />
+      {!points && !msg && <div className="absolute inset-0 z-[1] flex items-center justify-center bg-white/70" role="status"><Loader2 className="size-7 animate-spin text-[#e53935]" /><span className="sr-only">Загружаем пункты 5Post</span></div>}
+      {msg && !points && <div className="absolute inset-0 z-[2] flex items-center justify-center bg-white/90 p-6 text-center" role="alert"><p className="max-w-xs text-sm font-medium text-gray-700">{msg}</p></div>}
+      <div className="absolute left-3 right-3 top-3 z-[400] flex gap-2 sm:left-4 sm:right-auto sm:w-[min(420px,calc(100%-2rem))]">
+        <div className="relative min-w-0 flex-1 rounded-xl bg-white shadow-lg"><Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-500" /><input value={q} onChange={(e) => { setQ(e.target.value); setMsg('') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); find() } }} enterKeyHint="search" placeholder="Улица, дом или метро" aria-label="Адрес" className="h-12 w-full rounded-xl bg-white pl-10 pr-3 text-[16px] outline-none focus:ring-2 focus:ring-[#e53935]" /></div>
+        <button type="button" onClick={find} aria-label="Искать адрес" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#27272a] shadow-lg" disabled={busy}>{busy ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}</button>
       </div>
-      <div className="order-2 flex min-h-0 flex-col md:order-1">
-        <div className="flex gap-2">{/* не form: шаг сам лежит внутри формы заказа */}
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-txt-2" />
-            <input value={q} onChange={(e) => { setQ(e.target.value); setMsg('') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); find() } }} enterKeyHint="search" placeholder="Улица, дом или метро" aria-label="Адрес"
-              className="h-11 w-full rounded-[2px] border border-gray-2 bg-white pl-9 pr-2 text-[16px] outline-none focus:border-ink" />
-          </div>
-          <button type="button" onClick={locate} aria-label="Найти меня" title="Найти меня" className="flex size-11 shrink-0 items-center justify-center rounded-[2px] border border-gray-2 bg-white hover:border-ink">
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
-          </button>
-        </div>
-        {msg && <p className="mt-1.5 text-[13px] text-destructive">{msg}</p>}
-        <div className="mt-2 hidden gap-3 text-xs text-txt-2 md:flex">
-          {source.startsWith('fivepost')
-            ? <span className="flex items-center gap-1"><span className="size-2.5 rounded-full bg-[#d6352a]" />Действующие пункты 5Post</span>
-            : Object.values(brands).map((b) => <span key={b.name} className="flex items-center gap-1"><span className="size-2.5 rounded-full" style={{ background: b.color }} />{b.name}</span>)}
-        </div>
-        <ul className="mt-2 max-h-[210px] flex-1 space-y-1.5 overflow-y-auto overscroll-contain pr-1 md:max-h-none">
-          {list.map((p) => (
-            <li key={p.id}>
-              <button type="button" onClick={() => pick(p)}
-                className={cn('w-full rounded-[2px] border bg-white px-3 py-1.5 text-left text-sm transition-colors md:py-2', value?.id === p.id ? 'border-ink ring-1 ring-ink' : 'border-gray-2 hover:border-ink')}>
-                <span className="flex items-start justify-between gap-2">
-                  <span className="flex items-start gap-1.5 font-semibold"><MapPin className="mt-0.5 size-3.5 shrink-0" style={{ color: pointColor(p) }} />{p.source === '5post' ? (p.name || '5Post') : brands[p.b].name}</span>
-                  <span className="shrink-0 text-xs text-txt-2">{fmtKm(p.d)}</span>
-                </span>
-                <span className="block pl-5">{p.source === '5post' ? p.address : p.a}</span>
-                {(p.hours || p.h) && <span className="flex items-center gap-1 pl-5 text-xs text-txt-2"><Clock className="size-3" />{p.hours || p.h}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-[11px] leading-4 text-txt-2 sm:text-xs">{source.startsWith('fivepost') ? `Точки 5Post по Санкт-Петербургу и Ленинградской области${source === 'fivepost-stale' ? ' · сохранённая выгрузка' : ''}.` : 'Пока показаны магазины «Пятёрочка» и «Перекрёсток»; наличие 5Post уточним после заказа.'}</p>
+      <div className="absolute right-3 top-[76px] z-[400] flex flex-col gap-2 sm:right-4 sm:top-4 sm:flex-row">
+        <button type="button" onClick={locate} aria-label="Моё местоположение" className="flex size-12 items-center justify-center rounded-xl bg-white text-[#27272a] shadow-lg" disabled={busy}><LocateFixed className="size-5" /></button>
+        <button type="button" onClick={() => setListOpen(true)} aria-label="Открыть список пунктов" className="flex size-12 items-center justify-center rounded-xl bg-white text-[#27272a] shadow-lg md:hidden"><List className="size-5" /></button>
       </div>
-    </div>
+      {msg && points && <p role="status" className="absolute left-3 right-3 top-[132px] z-[400] rounded-xl bg-white px-3 py-2 text-sm shadow-lg sm:left-4 sm:right-auto">{msg}</p>}
+      <div className="absolute bottom-0 left-0 right-0 z-[400] rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,.12)] sm:left-4 sm:right-auto sm:bottom-4 sm:w-[min(420px,calc(100%-2rem))] sm:rounded-2xl sm:p-5">
+        <p className="text-base font-semibold text-[#202124]">{value ? 'Пункт выдачи выбран' : 'Выберите пункт выдачи'}</p>
+        {value ? <p className="mt-1 line-clamp-2 text-sm text-gray-600">{pickupPointLabel(value)}</p> : <p className="mt-1 text-sm text-gray-500">Найдите ближайший пункт 5Post на карте</p>}
+        <button type="button" onClick={() => setListOpen(true)} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#e53935] px-4 text-base font-semibold text-white shadow-sm hover:bg-[#cf302d]" aria-label={value ? 'Изменить пункт выдачи' : 'Выбрать пункт выдачи'}>{value ? 'Изменить пункт' : 'Выбрать пункт'}</button>
+      </div>
+      <div className="hidden h-full md:flex md:flex-col md:absolute md:bottom-4 md:right-4 md:top-4 md:w-[min(360px,calc(100%-2rem))] md:rounded-2xl md:bg-white md:shadow-xl">
+        <div className="flex items-center justify-between border-b p-4"><div><h2 className="font-semibold">Пункты 5Post</h2><p className="text-xs text-gray-500">{source === 'fivepost-stale' ? 'Сохранённая выгрузка' : 'Актуальные пункты'}</p></div></div>
+        <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">{list.map((p) => <li key={p.id}><button type="button" onClick={() => pick(p)} className={cn('w-full rounded-xl border p-3 text-left text-sm hover:border-[#e53935]', value?.id === p.id ? 'border-[#e53935] bg-red-50' : 'border-gray-200')}><span className="flex items-start justify-between gap-2 font-semibold"><span className="flex min-w-0 gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-[#e53935]" />{p.name || '5Post'}</span><span className="shrink-0 text-xs text-gray-500">{fmtKm(p.d)}</span></span><span className="mt-1 block pl-6 text-gray-600">{p.address}</span>{p.hours && <span className="mt-1 flex items-center gap-1 pl-6 text-xs text-gray-500"><Clock className="size-3" />{p.hours}</span>}</button></li>)}{points && list.length === 0 && <li className="p-4 text-sm text-gray-500">Пункты не найдены</li>}</ul>
+      </div>
+      {listOpen && <div className="absolute inset-0 z-[1000] bg-black/40 md:hidden" role="presentation" onClick={() => setListOpen(false)}><section role="dialog" aria-modal="true" aria-label="Список пунктов 5Post" className="absolute inset-x-0 bottom-0 max-h-[78%] rounded-t-3xl bg-white pb-[max(1rem,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}><header className="flex items-center justify-between border-b px-4 py-3"><div><h2 className="font-semibold">Пункты 5Post</h2><p className="text-xs text-gray-500">{list.length} пунктов поблизости</p></div><button type="button" onClick={() => setListOpen(false)} aria-label="Закрыть список" className="flex size-11 items-center justify-center rounded-full hover:bg-gray-100"><X className="size-5" /></button></header><ul className="max-h-[calc(78vh-100px)] space-y-2 overflow-y-auto p-3">{list.map((p) => <li key={p.id}><button type="button" onClick={() => pick(p)} className={cn('w-full rounded-xl border p-3 text-left text-sm', value?.id === p.id ? 'border-[#e53935] bg-red-50' : 'border-gray-200')}><span className="flex items-start justify-between gap-2 font-semibold"><span className="flex min-w-0 gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-[#e53935]" />{p.name || '5Post'}</span><span className="shrink-0 text-xs text-gray-500">{fmtKm(p.d)}</span></span><span className="mt-1 block pl-6 text-gray-600">{p.address}</span>{p.hours && <span className="mt-1 flex items-center gap-1 pl-6 text-xs text-gray-500"><Clock className="size-3" />{p.hours}</span>}</button></li>)}{points && list.length === 0 && <li className="p-4 text-sm text-gray-500">Пункты не найдены</li>}</ul></section></div>}
+    </section>
   )
 }

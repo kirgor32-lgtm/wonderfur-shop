@@ -1590,7 +1590,7 @@ function Checkout() {
           {manual ? (
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold">Адрес пункта 5Post</span>
-              <Input value={point} onChange={(e) => { setPoint(e.target.value); setErr('') }} placeholder="Улица, дом — «Пятёрочка», «Перекрёсток» или постамат" maxLength={200} className="h-12 rounded-lg bg-white text-[16px]" />
+              <Input value={point} onChange={(e) => { setPoint(e.target.value); setErr('') }} placeholder="Улица, дом или постамат" maxLength={200} className="h-12 rounded-lg bg-white text-[16px]" />
               <span className="mt-1.5 block text-xs text-txt-2">Не знаете точный адрес — напишите улицу или район, подберём ближайший пункт и перезвоним.</span>
             </label>
           ) : (
