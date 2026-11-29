@@ -100,6 +100,7 @@ export function routes() {
 
     ...['delivery', 'returns', 'about', 'contacts', 'faq', 'privacy', 'consent', 'terms'].map((k) => ({ path: pages[k].path, type: 'page', page: k })),
     { path: 'spasibo/', type: 'thanks' },
+    { path: 'partnery/', type: 'partners' },
   ]
   return r
 }
@@ -172,6 +173,11 @@ export function head(route) {
       if (['privacy', 'consent', 'terms'].includes(route.page)) robots = 'noindex, follow'
       break
     }
+    case 'partners':
+      title = 'Партнёры Wonderfur | Wonderfur'
+      desc = 'Партнёры Wonderfur.'
+      robots = 'noindex, follow'
+      break
     case 'thanks':
       title = 'Спасибо! | Wonderfur'
       desc = 'Заказ или заявка приняты.'

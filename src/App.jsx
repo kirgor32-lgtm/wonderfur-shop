@@ -69,6 +69,7 @@ function Shell() {
 
     case 'page': page = <TextPage id={route.page} topic={topic} setTopic={setTopic} />; break
     case 'thanks': page = <ThanksPage nav={nav} />; break
+    case 'partners': page = <PartnersPage />; break
     default: page = <NotFound />
   }
   return (
@@ -968,6 +969,40 @@ function PostPage({ post }) {
 }
 
 /* ---------------- текстовые страницы ---------------- */
+function PartnersPage() {
+  const [partners, setPartners] = useState([])
+  const [loaded, setLoaded] = useState(false)
+  useEffect(() => {
+    let active = true
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 7000)
+    import('./partners-api.js').then(({ fetchPartners }) => fetchPartners(controller.signal))
+      .then((items) => { if (active) setPartners(items) })
+      .catch(() => {})
+      .finally(() => { clearTimeout(timer); if (active) setLoaded(true) })
+    return () => { active = false; clearTimeout(timer); controller.abort() }
+  }, [])
+  return <>
+    <Crumbs items={[["Партнёры", 'partnery/']]} />
+    <section className="wrap pb-16 pt-4">
+      <SectionTitle as="h1">Партнёры</SectionTitle>
+      <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-txt-2">Компании, с которыми мы работаем.</p>
+      {partners.length ? <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {partners.map((p) => <article key={p.id} className="min-w-0 rounded-lg bg-gray-1 p-5">
+          {p.image && <div className="mb-4 flex h-32 items-center justify-center"><img src={p.image} alt={p.name} loading="lazy" className="max-h-full max-w-full object-contain" /></div>}
+          <h2 className="break-words text-lg font-bold">{p.name}</h2>
+          {p.category && <div className="mt-1 break-words text-sm text-txt-2">{p.category}</div>}
+          {p.description && <p className="mt-3 break-words text-[15px] leading-relaxed text-txt-2">{p.description}</p>}
+          {p.url && <a href={p.url} target="_blank" rel="noopener nofollow noreferrer" className="mt-4 inline-block break-all text-sm underline">Перейти на сайт</a>}
+        </article>)}
+      </div> : <div className="mt-8 rounded-lg bg-gray-1 p-6 sm:p-8">
+        <h2 className="text-lg font-bold">{loaded ? 'Здесь скоро появятся партнёры' : 'Загружаем информацию'}</h2>
+        <p className="mt-2 max-w-xl break-words text-[15px] leading-relaxed text-txt-2">{loaded ? 'Список пока не опубликован. Загляните сюда позже.' : 'Пожалуйста, подождите немного.'}</p>
+      </div>}
+    </section>
+  </>
+}
+
 function TextPage({ id, topic, setTopic }) {
   const pg = pages[id]
   if (id === 'faq') return <><Crumbs items={[[pg.h1, pg.path]]} /><FaqList as="h1" title={pg.h1} /></>
