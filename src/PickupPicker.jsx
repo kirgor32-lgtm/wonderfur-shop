@@ -76,10 +76,8 @@ export default function PickupPicker({ value, onChange }) {
   const pick = (p) => { onChange(p); fly(p.lat, p.lon, 16); setListOpen(false) }
   const list = useMemo(() => {
     if (!points) return []
-    const term = q.trim().toLowerCase().replace(/ё/g, 'е')
-    return points.filter((p) => !term || pickupPointLabel(p).toLowerCase().replace(/ё/g, 'е').includes(term))
-      .map((p) => ({ ...p, d: km(center, [p.lat, p.lon]) })).sort((a, b) => a.d - b.d).slice(0, 40)
-  }, [points, center, q])
+    return points.map((p) => ({ ...p, d: km(center, [p.lat, p.lon]) })).sort((a, b) => a.d - b.d).slice(0, 40)
+  }, [points, center])
 
   const find = async () => {
     const term = q.trim()
@@ -112,7 +110,7 @@ export default function PickupPicker({ value, onChange }) {
         <div className="relative min-w-0 flex-1 rounded-xl bg-white shadow-lg"><Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-500" /><input value={q} onChange={(e) => { setQ(e.target.value); setMsg('') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); find() } }} enterKeyHint="search" placeholder="Улица, дом или метро" aria-label="Адрес" className="h-12 w-full rounded-xl bg-white pl-10 pr-3 text-[16px] outline-none focus:ring-2 focus:ring-[#e53935]" /></div>
         <button type="button" onClick={find} aria-label="Искать адрес" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#2b2b30] text-white shadow-lg hover:bg-[#4a4a50]" disabled={busy}>{busy ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}</button>
       </div>
-      <div className="absolute right-3 top-[76px] z-[400] flex flex-col gap-2 sm:right-4 sm:top-4 sm:flex-row lg:right-[332px]">
+      <div className="absolute right-3 top-[76px] z-[400] flex flex-col gap-2 sm:right-4 sm:top-3 sm:flex-row lg:right-[332px]">
         <button type="button" onClick={locate} aria-label="Моё местоположение" className="flex size-12 items-center justify-center rounded-xl bg-white text-[#27272a] shadow-lg hover:bg-gray-100" disabled={busy}><LocateFixed className="size-5" /></button>
         <button type="button" onClick={() => setListOpen(true)} aria-label="Открыть список пунктов" className="flex size-12 items-center justify-center rounded-xl bg-[#2b2b30] text-white shadow-lg hover:bg-[#4a4a50] lg:hidden"><List className="size-5" /></button>
       </div>
