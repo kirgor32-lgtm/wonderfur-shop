@@ -50,9 +50,11 @@ const analyticsAllowed = () => cookieChoice() === 'all'
 
 export function initCrm() {
   if (!crmEnabled) return
-  const syncTracking = () => {
+  const syncTracking = async () => {
     if (analyticsAllowed()) load().then((crm) => { if (analyticsAllowed()) crm?.startTracking() })
-    else window.crm?.stopTracking?.()
+    else if (window.crm) {
+      try { await window.crm.clearCart?.() } finally { window.crm.stopTracking?.() }
+    }
   }
   window.addEventListener('wf-consent', syncTracking)
   window.addEventListener('storage', (event) => { if (event.key === 'wf-cookies' || event.key === null) syncTracking() })

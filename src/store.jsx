@@ -39,6 +39,17 @@ export function StoreProvider({ children }) {
   const [panel, setPanel] = useState(null) // 'cart' | 'fav' | 'profile' | 'menu'
   const [checkout, setCheckout] = useState(false)
   const [compare, setCompare] = useState([]) // id товаров для сравнения состава, в рамках сессии
+  // CRM получает не отдельные клики, а точный снимок корзины: так удаление и изменение количества не искажают канбан.
+  const cartTrackReady = useRef(false)
+  useEffect(() => {
+    if (!cartTrackReady.current) { cartTrackReady.current = true; return }
+    track('cart_update', { consent: true, items: items.map((i) => ({ id: i.id, name: i.name, w: i.w, price: i.price, qty: i.qty })) })
+  }, [items])
+  useEffect(() => {
+    const sync = () => track('cart_update', { consent: true, items: items.map((i) => ({ id: i.id, name: i.name, w: i.w, price: i.price, qty: i.qty })) })
+    window.addEventListener('wf-consent', sync)
+    return () => window.removeEventListener('wf-consent', sync)
+  }, [items])
   // { discountPct, bonus, accrualPct, maxSpendPct, phone } из CRM — только после входа в кабинет.
   // Храним последнюю копию в браузере: корзина показывает скидку сразу, свежие данные подтягиваются в фоне
   const [loyaltyRaw, setLoyaltyRaw] = usePersist('wf-loyalty', null)
