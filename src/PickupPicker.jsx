@@ -102,7 +102,7 @@ export default function PickupPicker({ value, onChange }) {
   }
 
   return (
-    <section aria-label="Карта пунктов 5Post" className="wf-pickup relative isolate h-[50dvh] min-h-0 overflow-hidden rounded-2xl bg-[#e8edf1] sm:h-[min(74vh,720px)] sm:min-h-[500px] md:h-[600px] md:min-h-0">
+    <section aria-label="Карта пунктов 5Post" className="wf-pickup relative isolate h-[53dvh] min-h-0 overflow-hidden rounded-2xl bg-[#e8edf1] sm:h-[min(74vh,720px)] sm:min-h-[500px] md:h-[600px] md:min-h-0">
       <div ref={box} className="absolute inset-y-0 left-0 right-0 z-0 lg:right-[316px]" aria-label="Карта пунктов выдачи" />
       {!points && !msg && <div className="absolute inset-0 z-[1] flex items-center justify-center bg-white/70" role="status"><Loader2 className="size-7 animate-spin text-[#e53935]" /><span className="sr-only">Загружаем пункты 5Post</span></div>}
       {msg && !points && <div className="absolute inset-0 z-[2] flex items-center justify-center bg-white/90 p-6 text-center" role="alert"><p className="max-w-xs text-sm font-medium text-gray-700">{msg}</p></div>}

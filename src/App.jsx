@@ -1617,7 +1617,7 @@ function Checkout() {
   return box(!!st.items.length,
     <>
       <DialogTitle className="text-2xl font-extrabold">Где заберёте заказ?</DialogTitle>
-      <DialogDescription className="text-[15px] text-txt-2">{st.count} шт. на {sum}. Доставка до пункта 5Post бесплатная.<span className="block sm:hidden">Нажмите на пункт в списке или на карте, затем — «Перейти к оплате» внизу.</span></DialogDescription>
+      <DialogDescription className="text-[15px] text-txt-2">{st.count} шт. на {sum}. Доставка до пункта 5Post бесплатная.</DialogDescription>
       {!st.items.length ? (
         <Empty icon={ShoppingBag} text="Корзина пуста" action={['В каталог', () => st.setCheckout(false)]} />
       ) : (
