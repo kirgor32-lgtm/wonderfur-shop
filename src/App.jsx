@@ -1591,7 +1591,7 @@ function Checkout() {
     // окно Fable показывает «Оплачено» — даём его увидеть, потом страница «спасибо»
     setTimeout(() => { window.PayWidget?.close?.(); navigate(THANKS_PATH) }, 1800)
   }
-  const box = (wide, kids) => <DialogContent className={cn('max-h-[94dvh] overflow-y-auto rounded-lg bg-gray-1', wide ? 'max-w-[960px] p-5 sm:max-w-[960px] sm:p-7' : 'max-w-[520px] p-7')}>{kids}</DialogContent>
+  const box = (wide, kids) => <DialogContent className={cn('max-h-[94dvh] overflow-y-auto rounded-lg bg-gray-1 max-sm:max-h-dvh', wide ? 'max-w-[960px] p-5 sm:max-w-[960px] sm:p-7' : 'max-w-[520px] p-7')}>{kids}</DialogContent>
   const sum = st.discount || st.bonusSpent ? `${rub(st.totalWithDiscount)} (${[st.discount && `скидка ${rub(st.discount)}`, st.bonusSpent && `бонусами ${rub(st.bonusSpent)}`].filter(Boolean).join(', ')})` : rub(st.total)
   if (step === 'done')
     return box(false,

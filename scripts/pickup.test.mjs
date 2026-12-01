@@ -11,7 +11,7 @@ assert.match(pickerSource, /aria-label="Моё местоположение"[^>]
 assert.match(pickerSource, /sm:top-3/)
 assert.match(pickerSource, /placeholder="Улица, дом или метро"[^>]+text-\[16px\]/)
 assert.ok((pickerSource.match(/z-\[800\]/g) || []).length >= 4, 'mobile controls must stay above Leaflet panes in Safari')
-assert.match(pickerSource, /h-\[calc\(50dvh\+72px\)\][^\"]*min-h-0/)
+assert.match(pickerSource, /h-\[calc\(53dvh\+72px\)\][^\"]*min-h-0/)
 assert.match(pickerSource, /top-\[72px\][^\"]*sm:top-0/)
 assert.match(pickerSource, /relative z-\[800\][^\"]*p-3[^\"]*sm:absolute/)
 assert.match(pickerSource, /hidden[^\"]*sm:block[^\"]*absolute bottom-0/)
@@ -25,6 +25,7 @@ const appSource = await readFile(new URL('../src/App.jsx', import.meta.url), 'ut
 assert.match(appSource, /Вернуться к карте 5Post/)
 assert.match(appSource, /manual \? 'flex bg-ink text-white/)
 assert.match(appSource, /<PickupPicker value=\{pt\}[^\n]+onManual=/)
+assert.match(appSource, /max-sm:max-h-dvh/)
 
 const fp = { source: '5post', name: 'Постамат 5Post', address: 'Ленинградская область, Всеволожск, Колтушское шоссе, 5', type: 'POSTAMAT' }
 assert.equal(pickupPointLabel(fp), 'Постамат 5Post, Ленинградская область, Всеволожск, Колтушское шоссе, 5')
