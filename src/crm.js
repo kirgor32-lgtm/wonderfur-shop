@@ -47,14 +47,42 @@ async function sendOrQueue(kind, payload) {
 
 // Согласие на аналитические cookie: баннер сохраняет { v: 'all' | 'necessary' } в wf-cookies
 const analyticsAllowed = () => cookieChoice() === 'all'
+const CLEAR_PENDING = 'wf-crm-cart-clear'
+const crmNs = () => '_' + crmConfig.key.slice(-10)
+async function clearTrackedCart() {
+  const ns = crmNs()
+  let current = null
+  try { current = JSON.parse(localStorage.getItem('crm_sid' + ns) || 'null') } catch { current = null }
+  const sid = current?.id || localStorage.getItem(CLEAR_PENDING) || ''
+  let cleared = !sid
+  try {
+    if (sid && window.crm?.clearCart && current?.id === sid) { await window.crm.clearCart(); cleared = true }
+    else if (sid) {
+      const r = await fetch(crmConfig.api.replace(/\/$/, '') + '/api/public/cart-clear', {
+        method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: crmConfig.key, sid }),
+      })
+      if (!r.ok) throw new Error('CRM не удалила корзину')
+      cleared = true
+    }
+  } catch { if (sid) { try { localStorage.setItem(CLEAR_PENDING, sid) } catch { /* пусто */ } } }
+  finally {
+    window.crm?.stopTracking?.()
+    try {
+      localStorage.removeItem('crm_sid' + ns); localStorage.removeItem('crm_cmp' + ns)
+      if (cleared) localStorage.removeItem(CLEAR_PENDING)
+    } catch { /* пусто */ }
+    try { sessionStorage.removeItem('crm_utm' + ns); sessionStorage.removeItem('crm_ref' + ns) } catch { /* пусто */ }
+  }
+}
 
 export function initCrm() {
   if (!crmEnabled) return
   const syncTracking = async () => {
-    if (analyticsAllowed()) load().then((crm) => { if (analyticsAllowed()) crm?.startTracking() })
-    else if (window.crm) {
-      try { await window.crm.clearCart?.() } finally { window.crm.stopTracking?.() }
-    }
+    if (analyticsAllowed()) {
+      if (localStorage.getItem(CLEAR_PENDING)) await clearTrackedCart()
+      load().then((crm) => { if (analyticsAllowed()) crm?.startTracking() })
+    } else await clearTrackedCart()
   }
   window.addEventListener('wf-consent', syncTracking)
   window.addEventListener('storage', (event) => { if (event.key === 'wf-cookies' || event.key === null) syncTracking() })
