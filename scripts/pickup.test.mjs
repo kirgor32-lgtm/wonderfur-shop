@@ -9,6 +9,8 @@ assert.match(pickerSource, /Не удалось загрузить пункты 
 assert.match(pickerSource, /bg-\[#2b2b30\]/)
 assert.match(pickerSource, /aria-label="Моё местоположение"[^>]+bg-white text-\[#27272a\]/)
 assert.match(pickerSource, /sm:top-3/)
+assert.match(pickerSource, /placeholder="Улица, дом или метро"[^>]+text-\[16px\]/)
+assert.ok((pickerSource.match(/z-\[800\]/g) || []).length >= 4, 'mobile controls must stay above Leaflet panes in Safari')
 assert.doesNotMatch(pickerSource, /points\.filter\(\(p\) => !term/)
 assert.match(pickerSource, /lg:right-\[316px\][^>]+aria-label="Карта пунктов выдачи"/)
 assert.doesNotMatch(pickerSource, /md:right-\[376px\]/)

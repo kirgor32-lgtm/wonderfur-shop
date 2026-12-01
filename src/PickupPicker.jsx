@@ -106,16 +106,16 @@ export default function PickupPicker({ value, onChange }) {
       <div ref={box} className="absolute inset-y-0 left-0 right-0 z-0 lg:right-[316px]" aria-label="Карта пунктов выдачи" />
       {!points && !msg && <div className="absolute inset-0 z-[1] flex items-center justify-center bg-white/70" role="status"><Loader2 className="size-7 animate-spin text-[#e53935]" /><span className="sr-only">Загружаем пункты 5Post</span></div>}
       {msg && !points && <div className="absolute inset-0 z-[2] flex items-center justify-center bg-white/90 p-6 text-center" role="alert"><p className="max-w-xs text-sm font-medium text-gray-700">{msg}</p></div>}
-      <div className="absolute left-3 right-3 top-3 z-[400] flex gap-2 sm:left-4 sm:right-auto sm:w-[min(420px,calc(100%-2rem))]">
+      <div className="absolute left-3 right-3 top-3 z-[800] flex gap-2 sm:left-4 sm:right-auto sm:w-[min(420px,calc(100%-2rem))]">
         <div className="relative min-w-0 flex-1 rounded-xl bg-white shadow-lg"><Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-gray-500" /><input value={q} onChange={(e) => { setQ(e.target.value); setMsg('') }} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); find() } }} enterKeyHint="search" placeholder="Улица, дом или метро" aria-label="Адрес" className="h-12 w-full rounded-xl bg-white pl-10 pr-3 text-[16px] outline-none focus:ring-2 focus:ring-[#e53935]" /></div>
         <button type="button" onClick={find} aria-label="Искать адрес" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#2b2b30] text-white shadow-lg hover:bg-[#4a4a50]" disabled={busy}>{busy ? <Loader2 className="size-5 animate-spin" /> : <Search className="size-5" />}</button>
       </div>
-      <div className="absolute right-3 top-[76px] z-[400] flex flex-col gap-2 sm:right-4 sm:top-3 sm:flex-row lg:right-[332px]">
+      <div className="absolute right-3 top-[76px] z-[800] flex flex-col gap-2 sm:right-4 sm:top-3 sm:flex-row lg:right-[332px]">
         <button type="button" onClick={locate} aria-label="Моё местоположение" className="flex size-12 items-center justify-center rounded-xl bg-white text-[#27272a] shadow-lg hover:bg-gray-100" disabled={busy}><LocateFixed className="size-5" /></button>
         <button type="button" onClick={() => setListOpen(true)} aria-label="Открыть список пунктов" className="flex size-12 items-center justify-center rounded-xl bg-[#2b2b30] text-white shadow-lg hover:bg-[#4a4a50] lg:hidden"><List className="size-5" /></button>
       </div>
-      {msg && points && <p role="status" className="absolute left-3 right-3 top-[132px] z-[400] rounded-xl bg-white px-3 py-2 text-sm shadow-lg sm:left-4 sm:right-auto">{msg}</p>}
-      <div className="absolute bottom-0 left-0 right-0 z-[400] rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,.12)] sm:left-4 sm:right-auto sm:bottom-4 sm:w-[min(420px,calc(100%-2rem))] sm:rounded-2xl sm:p-5">
+      {msg && points && <p role="status" className="absolute left-3 right-3 top-[132px] z-[800] rounded-xl bg-white px-3 py-2 text-sm shadow-lg sm:left-4 sm:right-auto">{msg}</p>}
+      <div className="absolute bottom-0 left-0 right-0 z-[800] rounded-t-3xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,.12)] sm:left-4 sm:right-auto sm:bottom-4 sm:w-[min(420px,calc(100%-2rem))] sm:rounded-2xl sm:p-5">
         <p className="text-base font-semibold text-[#202124]">{value ? 'Пункт выдачи выбран' : 'Выберите пункт выдачи'}</p>
         {value ? <p className="mt-1 line-clamp-2 text-sm text-gray-600">{pickupPointLabel(value)}</p> : <p className="mt-1 text-sm text-gray-500">Найдите ближайший пункт 5Post на карте</p>}
         <button type="button" onClick={() => setListOpen(true)} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2b2b30] px-4 text-base font-semibold text-white shadow-sm hover:bg-[#4a4a50]" aria-label={value ? 'Изменить пункт выдачи' : 'Выбрать пункт выдачи'}>{value ? 'Изменить пункт' : 'Выбрать пункт'}</button>
