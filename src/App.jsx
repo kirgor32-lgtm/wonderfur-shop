@@ -748,9 +748,9 @@ function SeoText() {
   return (
     <section className="wrap pb-16">
       <div className="max-w-[900px] text-[15px] leading-relaxed text-txt-2">
-        <h2 className="mb-3 text-xl font-semibold text-ink">Купить корм Wonderfur в Санкт-Петербурге</h2>
+        <h2 className="mb-3 text-xl font-semibold text-ink">Сухой корм Wonderfur для кошек и собак в Санкт-Петербурге</h2>
         <p>
-          В нашем магазине — сухие корма Wonderfur от российского завода КРОКЕТ: {kinds.cat.intro.split('. Бесплатная')[0]}. {kinds.dog.intro.split('. Бесплатная')[0]}.
+          В интернет-магазине Wonderfur можно купить сухой корм для кошек и собак от российского завода КРОКЕТ: {kinds.cat.intro.split('. Бесплатная')[0]}. {kinds.dog.intro.split('. Бесплатная')[0]}.
           Доставка бесплатная: привезём заказ в пункт выдачи 5Post в Санкт-Петербурге — постамат или кассу «Пятёрочки» и «Перекрёстка».
         </p>
       </div>

@@ -120,9 +120,9 @@ export function head(route) {
   let title, desc, ld = [], image = OG_IMAGE, type = 'website', robots = 'index, follow, max-image-preview:large'
   switch (route.type) {
     case 'home':
-      title = 'Корма Wonderfur для кошек и собак — купить в СПб, доставка бесплатно'
-      desc = `Сухие корма Wonderfur: ${recipes(products.length)} ${lineupAll()}. Цены от ${minAll} ₽, бесплатная доставка до пунктов 5Post в СПб.`
-      ld = [org, { '@type': 'WebSite', '@id': abs('#site'), url: abs(), name: BRAND, inLanguage: 'ru-RU', publisher: { '@id': abs('#store') } }, listLd(products, 'Корма Wonderfur')]
+      title = 'Wonderfur — сухой корм для кошек и собак | Купить в СПб'
+      desc = `Купить сухой корм Wonderfur для кошек, котят, собак и щенков в Санкт-Петербурге.${minAll === '—' ? '' : ` Цены от ${minAll} ₽.`} Бесплатная доставка в пункты 5Post.`
+      ld = [org, { '@type': 'WebSite', '@id': abs('#site'), url: abs(), name: 'Wonderfur — интернет-магазин кормов', alternateName: BRAND, inLanguage: 'ru-RU', publisher: { '@id': abs('#store') } }, listLd(products, 'Сухие корма Wonderfur для кошек и собак')]
       break
     case 'kind': {
       const k = kinds[route.kind]
