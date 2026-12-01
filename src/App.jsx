@@ -1636,7 +1636,7 @@ function Checkout() {
             </>
           )}
           <button type="button" onClick={() => { setManual(!manual); setErr('') }} className={cn('h-11 w-full items-center justify-center rounded-lg border border-ink px-4 text-sm font-semibold transition-colors', manual ? 'flex bg-ink text-white hover:bg-[#4a4a50]' : 'hidden bg-white text-ink hover:bg-gray-1 sm:flex')}>{manual ? '← Вернуться к карте 5Post' : 'Нет нужного пункта? Ввести адрес вручную'}</button>
-          <div className="sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-col gap-2 border-t border-gray-2 bg-white px-5 py-3 shadow-[0_-6px_16px_rgba(0,0,0,0.06)] sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:items-center sm:gap-3 sm:rounded-lg sm:border-0 sm:p-4 sm:shadow-none">
+          <div className="sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-col gap-2 border-t border-gray-2 bg-white px-5 py-2 shadow-[0_-6px_16px_rgba(0,0,0,0.06)] sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:items-center sm:gap-3 sm:rounded-lg sm:border-0 sm:p-4 sm:shadow-none">
             <div className="min-w-0 flex-1 text-sm">
               {!manual && (pt ? <div className="flex items-start gap-1.5 font-semibold"><Check className="mt-0.5 size-4 shrink-0 text-violet-dark" /><span>{pickupPointDelivery(pt)}</span></div> : <div className="text-txt-2">Пункт ещё не выбран — нажмите на него в списке</div>)}
               <div className="hidden text-txt-2 sm:block"><span className="text-ink">{fullName}</span> · <span className="whitespace-nowrap">{st.user.phone}</span> · <button type="button" onClick={() => st.setUser(null)} className="underline hover:text-ink">Не вы?</button></div>
