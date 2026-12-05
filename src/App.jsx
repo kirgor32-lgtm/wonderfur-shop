@@ -1591,7 +1591,7 @@ function Checkout() {
     // окно Fable показывает «Оплачено» — даём его увидеть, потом страница «спасибо»
     setTimeout(() => { window.PayWidget?.close?.(); navigate(THANKS_PATH) }, 1800)
   }
-  const box = (wide, kids) => <DialogContent className={cn('max-h-[94dvh] overflow-y-auto rounded-lg bg-gray-1 max-sm:max-h-dvh', wide ? 'max-w-[960px] p-5 sm:max-w-[960px] sm:p-7' : 'max-w-[520px] p-7')}>{kids}</DialogContent>
+  const box = (wide, kids) => <DialogContent className={cn('max-h-[94dvh] overflow-y-auto rounded-lg bg-gray-1 max-sm:max-h-dvh', wide ? 'max-w-[960px] p-5 sm:h-[94dvh] sm:max-h-[900px] sm:max-w-[960px] sm:grid-rows-[auto_auto_minmax(0,1fr)] sm:overflow-hidden sm:p-7' : 'max-w-[520px] p-7')}>{kids}</DialogContent>
   const sum = st.discount || st.bonusSpent ? `${rub(st.totalWithDiscount)} (${[st.discount && `скидка ${rub(st.discount)}`, st.bonusSpent && `бонусами ${rub(st.bonusSpent)}`].filter(Boolean).join(', ')})` : rub(st.total)
   if (step === 'done')
     return box(false,
@@ -1621,7 +1621,7 @@ function Checkout() {
       {!st.items.length ? (
         <Empty icon={ShoppingBag} text="Корзина пуста" action={['В каталог', () => st.setCheckout(false)]} />
       ) : (
-        <form onSubmit={submit} noValidate className="space-y-3">
+        <form onSubmit={submit} noValidate className="space-y-3 sm:grid sm:min-h-0 sm:grid-rows-[minmax(0,1fr)_auto_auto_auto] sm:gap-3 sm:space-y-0 sm:overflow-hidden">
           {manual ? (
             <label className="block">
               <span className="mb-1.5 block text-sm font-semibold">Адрес пункта 5Post</span>

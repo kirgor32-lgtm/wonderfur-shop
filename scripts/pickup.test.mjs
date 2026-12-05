@@ -26,6 +26,9 @@ assert.match(appSource, /Вернуться к карте 5Post/)
 assert.match(appSource, /manual \? 'flex bg-ink text-white/)
 assert.match(appSource, /<PickupPicker value=\{pt\}[^\n]+onManual=/)
 assert.match(appSource, /max-sm:max-h-dvh/)
+assert.match(appSource, /sm:h-\[94dvh\][^"]*sm:grid-rows-\[auto_auto_minmax\(0,1fr\)\][^"]*sm:overflow-hidden/)
+assert.match(appSource, /sm:grid[^"]*sm:min-h-0[^"]*sm:grid-rows-\[minmax\(0,1fr\)_auto_auto_auto\][^"]*sm:overflow-hidden/)
+assert.match(pickerSource, /h-\[calc\(53dvh\+72px\)\][^"]*sm:h-full/)
 
 const fp = { source: '5post', name: 'Постамат 5Post', address: 'Ленинградская область, Всеволожск, Колтушское шоссе, 5', type: 'POSTAMAT' }
 assert.equal(pickupPointLabel(fp), 'Постамат 5Post, Ленинградская область, Всеволожск, Колтушское шоссе, 5')
