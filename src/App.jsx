@@ -66,6 +66,7 @@ function Shell() {
     case 'segment': page = <SegmentPage id={route.seg} />; break
     case 'product': page = <ProductPage p={byId(route.id)} />; break
     case 'blog': page = <BlogPage />; break
+    case 'post': page = <PostPage post={posts.find((p) => p.slug === route.slug)} />; break
 
     case 'page': page = <TextPage id={route.page} topic={topic} setTopic={setTopic} />; break
     case 'thanks': page = <ThanksPage nav={nav} />; break
@@ -577,12 +578,8 @@ function Checks() {
 }
 
 function PostCard({ p, H = 'h3' }) {
-  const CardLink = p.dzenUrl ? 'a' : Link
-  const destination = p.dzenUrl
-    ? { href: p.dzenUrl, target: '_blank', rel: 'noopener' }
-    : { to: `blog/${p.slug}/` }
   return (
-    <CardLink {...destination} className="group flex min-w-[260px] flex-col rounded-2xl bg-white text-left lg:min-w-0">
+    <Link to={`blog/${p.slug}/`} className="group flex min-w-[260px] flex-col rounded-2xl bg-white text-left lg:min-w-0">
       <div className={cn('flex h-[200px] items-center justify-center overflow-hidden rounded-2xl', p.tone)}>
         <img src={p.image || img(p.img)} {...IMG} loading="lazy" alt="" className="h-[160px] w-auto mix-blend-multiply transition group-hover:scale-105" />
       </div>
@@ -591,11 +588,10 @@ function PostCard({ p, H = 'h3' }) {
         <p className="mt-2 text-sm text-txt-2">{p.text}</p>
         
       </div>
-    </CardLink>
+    </Link>
   )
 }
 
-// Кнопка «Все статьи» ведёт на страницу блога; карточки опубликованных статей открывают Дзен.
 function AllPosts({ className }) {
   const cls = cn('inline-flex h-11 shrink-0 items-center gap-1 rounded-lg bg-gray-1 px-5 text-sm font-semibold transition-colors hover:bg-gray-2', className)
   const inner = <>Все статьи <ChevronRight className="size-4" /></>
@@ -800,6 +796,7 @@ function SegmentPage({ id }) {
       <div className="wrap pb-2 pt-4">
         <h1 className="text-[30px] font-extrabold leading-tight tracking-tight md:text-[44px]">{s.h1}</h1>
         <p className="mt-3 max-w-[760px] text-[17px] text-txt-2">{s.intro}</p>
+        {id === 'sterile' && <p className="mt-3 max-w-[760px] rounded-lg bg-gray-1 p-4 text-[15px] leading-relaxed text-txt-2"><b className="text-ink">Не только после стерилизации:</b> эти полнорационные рецепты подходят взрослым кошкам, в том числе стерилизованным и кастрированным. Порцию подбирайте по весу и активности питомца.</p>}
       </div>
       <section className="wrap py-10">
         <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
@@ -879,6 +876,7 @@ function ProductPage({ p }) {
           <span className="text-sm font-bold text-violet-dark">{p.line}</span>
           <h1 className="mt-2 text-[28px] font-extrabold leading-[1.1] tracking-tight md:text-[36px]">{p.name}</h1>
           <p className="mt-4 text-[17px] leading-relaxed text-txt-2">{p.text}</p>
+          {p.section === 'sterile' && <p className="mt-3 rounded-lg bg-gray-1 p-4 text-[15px] leading-relaxed text-txt-2">Подходит взрослым кошкам, в том числе стерилизованным и кастрированным. Товар представлен одной карточкой и доступен как в общем каталоге для кошек, так и в подборке после стерилизации.</p>}
           <div className="mt-6 text-sm text-txt-2">Фасовка</div>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Фасовка">
             {p.weights.map((w, i) => (
@@ -948,7 +946,13 @@ function BlogPage() {
 }
 
 function PostPage({ post }) {
+  if (!post) return <NotFound />
   const rel = post.rel.map(byId).filter(Boolean) // товар могли удалить в CRM
+  const categoryLinks = (post.related_categories || []).map((id) => {
+    if (kinds[id]) return [kinds[id].h1, kinds[id].path]
+    const seg = Object.values(segments).find((s) => s.path.includes(id) || s.menu.toLowerCase().includes(id.toLowerCase()))
+    return seg ? [seg.h1, seg.path] : null
+  }).filter(Boolean)
   return (
     <>
       <Crumbs items={[['Блог', pages.blog.path], [post.title, `blog/${post.slug}/`]]} />
@@ -957,6 +961,7 @@ function PostPage({ post }) {
         <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-tight md:text-[42px]">{post.title}</h1>
         <p className="mt-4 text-lg text-txt-2">{post.text}</p>
         <div className="mt-6 space-y-4 text-[17px] leading-relaxed">{post.body.map((t) => <p key={t}>{t}</p>)}</div>
+        {categoryLinks.length > 0 && <div className="mt-8 flex flex-wrap gap-2">{categoryLinks.map(([title, path]) => <Link key={path} to={path} className="rounded-full bg-gray-1 px-4 py-2 text-sm font-semibold">{title}</Link>)}</div>}
       </article>
       <section className="py-14">
         <div className="wrap">

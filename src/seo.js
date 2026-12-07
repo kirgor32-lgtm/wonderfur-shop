@@ -5,6 +5,8 @@ const abs = (p = '') => `${SITE}/${p}`
 const cut = (t, n) => (t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,.:;—-]+$/, '') + '…')
 const OG_IMAGE = abs('og-image.jpg')
 const BRAND = 'Wonderfur'
+const productName = (p) => new RegExp(`^${p.line}\\b`, 'i').test(p.name) ? p.name : `${p.line} ${p.name.replace(/^Для/, 'для')}`
+const articleImage = (p) => p?.image ? (/^https?:\/\//i.test(p.image) ? p.image : abs(p.image.replace(/^\//, ''))) : OG_IMAGE
 
 const org = {
   '@type': 'OnlineStore',
@@ -44,21 +46,20 @@ const crumbs = (list) => ({
 const productLd = (p) => ({
   '@type': 'Product',
   '@id': abs(productPath(p) + '#product'),
-  name: `${p.line} ${p.name.replace(/^Для/, "для")}`,
+  name: productName(p),
   description: `${p.text} ${p.more}`,
   image: abs(p.images?.[0] || `img/p/${p.id}.webp`),
   brand: { '@type': 'Brand', name: p.line },
   manufacturer: { '@type': 'Organization', name: 'ООО «КРОКЕТ», г. Новосибирск' },
   countryOfOrigin: 'RU',
   category: p.kind === 'cat' ? 'Корма для кошек' : 'Корма для собак',
-  sku: p.weights[0].gtin,
-  gtin13: p.weights[0].gtin,
+  ...(p.weights[0].gtin ? { sku: p.weights[0].gtin, gtin13: p.weights[0].gtin } : {}),
   additionalProperty: [
-    { '@type': 'PropertyValue', name: 'Вкус', value: p.taste },
-    { '@type': 'PropertyValue', name: 'Для кого', value: p.ageLabel },
-    { '@type': 'PropertyValue', name: 'Срок годности', value: p.shelfLife || '18 месяцев' },
-    { '@type': 'PropertyValue', name: 'Декларация соответствия', value: declaration },
-  ],
+    p.taste && { '@type': 'PropertyValue', name: 'Вкус', value: p.taste },
+    p.ageLabel && { '@type': 'PropertyValue', name: 'Для кого', value: p.ageLabel },
+    (p.shelfLife || '18 месяцев') && { '@type': 'PropertyValue', name: 'Срок годности', value: p.shelfLife || '18 месяцев' },
+    declaration && { '@type': 'PropertyValue', name: 'Декларация соответствия', value: declaration },
+  ].filter(Boolean),
   offers: {
     '@type': 'AggregateOffer',
     priceCurrency: 'RUB',
@@ -68,8 +69,7 @@ const productLd = (p) => ({
     offers: p.weights.map((w) => ({
       '@type': 'Offer',
       name: `${p.line} ${p.short}, ${w.w}`,
-      sku: w.gtin,
-      gtin13: w.gtin,
+      ...(w.gtin ? { sku: w.gtin, gtin13: w.gtin } : {}),
       price: w.price,
       priceCurrency: 'RUB',
       availability: 'https://schema.org/InStock',
@@ -86,7 +86,7 @@ const productLd = (p) => ({
 const listLd = (list, name) => ({
   '@type': 'ItemList',
   name,
-  itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(productPath(p)), name: `${p.line} ${p.name.replace(/^Для/, "для")}` })),
+  itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(productPath(p)), name: productName(p) })),
 })
 
 // Все страницы сайта: path (без BASE, со слэшем на конце или '') → описание
@@ -97,6 +97,7 @@ export function routes() {
     ...Object.keys(segments).filter((s) => segments[s].count).map((s) => ({ path: segments[s].path, type: 'segment', seg: s })),
     ...products.map((p) => ({ path: productPath(p), type: 'product', id: p.id })),
     { path: pages.blog.path, type: 'blog' },
+    ...posts.map((p) => ({ path: `blog/${p.slug}/`, type: 'post', slug: p.slug })),
 
     ...['delivery', 'returns', 'about', 'contacts', 'faq', 'privacy', 'consent', 'terms'].map((k) => ({ path: pages[k].path, type: 'page', page: k })),
     { path: 'spasibo/', type: 'thanks' },
@@ -156,12 +157,12 @@ export function head(route) {
       ld = [crumbs([['Главная', ''], ['Блог', pages.blog.path]])]
       break
     case 'post':
-      title = `${post.title} | Блог Wonderfur`
-      desc = cut(post.text + ' ' + post.body[0], 160)
-      image = abs(`img/p/${post.img}.webp`)
+      title = post.seoTitle || `${post.title} | Блог Wonderfur`
+      desc = post.seoDescription || cut(`${post.text} ${post.body[0] || ''}`.trim(), 160)
+      image = articleImage(post)
       type = 'article'
       ld = [crumbs([['Главная', ''], ['Блог', pages.blog.path], [post.title, `blog/${post.slug}/`]]),
-        { '@type': 'Article', headline: post.title, description: post.text, image, inLanguage: 'ru-RU', author: { '@id': abs('#store') }, publisher: { '@id': abs('#store') }, mainEntityOfPage: abs(`blog/${post.slug}/`) }]
+        { '@type': 'Article', headline: post.title, description: post.text, image, inLanguage: 'ru-RU', ...(post.publishedAt ? { datePublished: new Date(post.publishedAt).toISOString() } : {}), author: { '@id': abs('#store') }, publisher: { '@id': abs('#store') }, mainEntityOfPage: abs(`blog/${post.slug}/`) }]
       break
     case 'page': {
       const pg = pages[route.page]

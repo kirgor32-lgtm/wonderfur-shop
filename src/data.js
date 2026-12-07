@@ -19,7 +19,6 @@ export const contacts = {
   email: 'zoopolka@bk.ru',
   telegram: 'https://t.me/Wonderfurshop_bot', // бот магазина, подключён к CRM
   max: 'https://max.ru/id781718689815_bot',
-  dzen: 'https://dzen.ru/id/6b033454569eed7d4d164dd9',
   hours: 'ежедневно 9:00–21:00',
   city: 'Санкт-Петербург',
   demo: false, // действующий городской номер, включаем телефон в микроразметку
@@ -361,7 +360,7 @@ const segWeights = (test) => weightsText(segOf(test))
 const seg = (o) => ({ ...o, get count() { return segOf(o.test).length }, get from() { return segFrom(o.test) }, get weights() { return segWeights(o.test) } })
 export const segments = {
   sterile: seg({ kind: 'cat', path: 'koshkam/sterilizovannym/', menu: 'Стерилизованным', story: 'стерилизованным', img: 'cat-sterile-turkey-lamb',
-    test: (p) => p.section === 'sterile', h1: 'Корм для стерилизованных кошек Wonderfur', what: 'для стерилизованных кошек и кастрированных котов' }),
+    test: (p) => p.section === 'sterile', h1: 'Корм для стерилизованных кошек Wonderfur', what: 'для взрослых кошек, в том числе стерилизованных кошек и кастрированных котов' }),
   kitten: seg({ kind: 'cat', path: 'koshkam/kotyatam/', menu: 'Котятам', story: 'котятам', img: 'cat-kitten-turkey-chicken',
     test: (p) => p.section === 'kitten', h1: 'Корм для котят Wonderfur', what: 'для котят' }),
   urinary: seg({ kind: 'cat', path: 'koshkam/pri-mkb/', menu: 'При МКБ', story: 'при МКБ', img: 'cat-urinary',
@@ -417,10 +416,14 @@ export const checks = [
   })(),
 ]
 
-export const posts = generatedArticles.map((a, i) => ({
-  slug: `dzen-${a.id || i + 1}`, dzenUrl: a.url, tag: 'Дзен', title: a.title,
-  text: a.excerpt || 'Полная статья опубликована в нашем канале в Дзене.', image: a.image || '',
-  tone: 'bg-[#f2f2f2]', img: 'cat-sterile-turkey-lamb', rel: [], body: [],
+export const posts = generatedArticles.filter((a) => a.slug && a.title && a.body).map((a) => ({
+  slug: a.slug, tag: 'питание', title: a.title, text: a.excerpt || '', image: a.image || '',
+  seoTitle: a.seo_title || '', seoDescription: a.seo_description || '', publishedAt: a.published_at || null,
+  related_products: Array.isArray(a.related_products) ? a.related_products : [],
+  related_categories: Array.isArray(a.related_categories) ? a.related_categories : [],
+  tone: 'bg-[#f2f2f2]', img: 'cat-sterile-turkey-lamb',
+  rel: Array.isArray(a.related_products) ? a.related_products : [],
+  body: String(a.body).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean),
 }))
 
 export const contactTopics = [
