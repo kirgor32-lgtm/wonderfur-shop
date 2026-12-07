@@ -796,7 +796,7 @@ function SegmentPage({ id }) {
       <div className="wrap pb-2 pt-4">
         <h1 className="text-[30px] font-extrabold leading-tight tracking-tight md:text-[44px]">{s.h1}</h1>
         <p className="mt-3 max-w-[760px] text-[17px] text-txt-2">{s.intro}</p>
-        {id === 'sterile' && <p className="mt-3 max-w-[760px] rounded-lg bg-gray-1 p-4 text-[15px] leading-relaxed text-txt-2"><b className="text-ink">Не только после стерилизации:</b> эти полнорационные рецепты подходят взрослым кошкам, в том числе стерилизованным и кастрированным. Порцию подбирайте по весу и активности питомца.</p>}
+        {id === 'sterile' && <p className="mt-3 max-w-[760px] rounded-lg bg-gray-1 p-4 text-[15px] leading-relaxed text-txt-2"><b className="text-ink">Для разных взрослых кошек:</b> рецепты подходят стерилизованным и взрослым нестерилизованным кошкам. Порцию подбирайте по весу и активности питомца.</p>}
       </div>
       <section className="wrap py-10">
         <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
@@ -805,7 +805,8 @@ function SegmentPage({ id }) {
         <p className="mt-6 text-xs text-txt-2">Цены указаны в рублях, НДС не облагается. Доставка до пунктов выдачи 5Post в Санкт-Петербурге — бесплатно.</p>
       </section>
       <section className="wrap pb-14">
-        <h2 className="text-2xl font-extrabold">Ещё корма</h2>
+        {id === 'sterile' && <><h2 className="text-2xl font-extrabold">Также в общем каталоге для кошек</h2><p className="mt-2 max-w-3xl text-sm text-txt-2">Это те же карточки товаров с теми же адресами — мы не создаём отдельные копии для разных групп кошек.</p><Link to={kinds.cat.path} className="mt-4 inline-flex items-center gap-1 rounded-[2px] border border-ink bg-white px-3 py-2 text-sm font-semibold hover:bg-gray-2">Все корма для кошек <ChevronRight className="size-4" /></Link></>}
+        <h2 className="mt-8 text-2xl font-extrabold">Ещё корма</h2>
         <div className="mt-4 flex flex-wrap gap-2">
           {(k ? [[k.h1, k.path]] : [[kinds.cat.h1, kinds.cat.path], [kinds.dog.h1, kinds.dog.path]]).concat(near.map(([, o]) => [o.h1, o.path])).map(([t, to]) => (
             <Link key={to} to={to} className="inline-flex items-center gap-1 rounded-[2px] border border-ink bg-white px-3 py-2 text-sm font-semibold hover:bg-gray-2">{t} <ChevronRight className="size-4" /></Link>
@@ -839,16 +840,15 @@ function ProductPage({ p }) {
   }, [p, photoIndex])
   const related = products.filter((x) => x.kind === p.kind && x.id !== p.id)
   const specs = [
-    ['Вкус', p.taste],
-    ['Для кого', p.ageLabel],
-    ['Тип корма', p.foodType || 'сухой полнорационный'],
-    ['Фасовки', p.weights.map((w) => w.w).join(', ')],
-
-    ['Срок годности', p.shelfLife || '18 месяцев'],
-    ['Производитель', manufacturer],
-    ...(declaration ? [['Декларация', declaration]] : []),
+    p.taste && ['Вкус', p.taste],
+    p.ageLabel && ['Для кого', p.ageLabel],
+    p.foodType && ['Тип корма', p.foodType],
+    p.weights?.length && ['Фасовки', p.weights.map((w) => w.w).filter(Boolean).join(', ')],
+    p.shelfLife && ['Срок годности', p.shelfLife],
+    manufacturer && ['Производитель', manufacturer],
+    declaration && ['Декларация', declaration],
     ['Маркировка', '«Честный знак»'],
-  ]
+  ].filter((x) => x && String(x[1] || '').trim())
   return (
     <>
       <Crumbs items={[[k.menu, k.path], [cap(p.short), productPath(p)]]} />

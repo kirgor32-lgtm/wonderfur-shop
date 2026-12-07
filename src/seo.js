@@ -5,7 +5,8 @@ const abs = (p = '') => `${SITE}/${p}`
 const cut = (t, n) => (t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,.:;—-]+$/, '') + '…')
 const OG_IMAGE = abs('og-image.jpg')
 const BRAND = 'Wonderfur'
-const productName = (p) => new RegExp(`^${p.line}\\b`, 'i').test(p.name) ? p.name : `${p.line} ${p.name.replace(/^Для/, 'для')}`
+const withoutBrand = (value) => String(value || '').trim().replace(/^(?:Wonderfur\s*)+/i, '').trim()
+const productName = (p) => `${BRAND} ${withoutBrand(p.name) || withoutBrand(p.short)}`.replace(/\s+/g, ' ').trim()
 const articleImage = (p) => p?.image ? (/^https?:\/\//i.test(p.image) ? p.image : abs(p.image.replace(/^\//, ''))) : OG_IMAGE
 
 const org = {
@@ -47,19 +48,19 @@ const productLd = (p) => ({
   '@type': 'Product',
   '@id': abs(productPath(p) + '#product'),
   name: productName(p),
-  description: `${p.text} ${p.more}`,
+  description: [p.text, p.more].filter((v) => typeof v === 'string' && v.trim()).join(' '),
   image: abs(p.images?.[0] || `img/p/${p.id}.webp`),
-  brand: { '@type': 'Brand', name: p.line },
+  brand: { '@type': 'Brand', name: BRAND },
   manufacturer: { '@type': 'Organization', name: 'ООО «КРОКЕТ», г. Новосибирск' },
   countryOfOrigin: 'RU',
   category: p.kind === 'cat' ? 'Корма для кошек' : 'Корма для собак',
-  ...(p.weights[0].gtin ? { sku: p.weights[0].gtin, gtin13: p.weights[0].gtin } : {}),
+  ...(p.weights[0]?.gtin ? { sku: p.weights[0].gtin, gtin13: p.weights[0].gtin } : {}),
   additionalProperty: [
     p.taste && { '@type': 'PropertyValue', name: 'Вкус', value: p.taste },
     p.ageLabel && { '@type': 'PropertyValue', name: 'Для кого', value: p.ageLabel },
-    (p.shelfLife || '18 месяцев') && { '@type': 'PropertyValue', name: 'Срок годности', value: p.shelfLife || '18 месяцев' },
+    p.shelfLife && { '@type': 'PropertyValue', name: 'Срок годности', value: p.shelfLife },
     declaration && { '@type': 'PropertyValue', name: 'Декларация соответствия', value: declaration },
-  ].filter(Boolean),
+  ].filter((x) => x && String(x.value || '').trim()),
   offers: {
     '@type': 'AggregateOffer',
     priceCurrency: 'RUB',
@@ -68,7 +69,7 @@ const productLd = (p) => ({
     offerCount: p.weights.length,
     offers: p.weights.map((w) => ({
       '@type': 'Offer',
-      name: `${p.line} ${p.short}, ${w.w}`,
+      name: `${BRAND} ${withoutBrand(p.short) || withoutBrand(p.name)}, ${w.w}`.replace(/\s+/g, ' ').trim(),
       ...(w.gtin ? { sku: w.gtin, gtin13: w.gtin } : {}),
       price: w.price,
       priceCurrency: 'RUB',

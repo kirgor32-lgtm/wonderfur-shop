@@ -253,7 +253,7 @@ export const products = [
 // (страница «Стерилизованным», «Котятам»…), а тексты сайта сами пересчитывают, сколько каких рецептов.
 // Если раздел в CRM не выбран — определяем по возрасту и тексту «Для кого».
 export const SECTIONS = {
-  sterile: { kind: 'cat', age: 'adult', label: 'стерилизованные кошки', one: 'для стерилизованных', many: 'для стерилизованных', dat: 'стерилизованным', gen: 'для стерилизованных кошек' },
+  sterile: { kind: 'cat', age: 'adult', label: 'взрослые кошки, в том числе стерилизованные', one: 'для взрослых кошек, в том числе стерилизованных', many: 'для взрослых кошек, в том числе стерилизованных', dat: 'взрослым кошкам, включая стерилизованных', gen: 'для стерилизованных и взрослых нестерилизованных кошек' },
   kitten: { kind: 'cat', age: 'young', label: 'котята', one: 'для котят', many: 'для котят', dat: 'котятам', gen: 'для котят' },
   urinary: { kind: 'cat', age: 'adult', label: 'кошки с МКБ струвитного типа', one: 'Urinary при МКБ струвитного типа', many: 'при МКБ струвитного типа', dat: 'при МКБ струвитного типа', gen: 'при МКБ' },
   'cat-adult': { kind: 'cat', age: 'adult', label: 'взрослые кошки', one: 'для взрослых кошек', many: 'для взрослых кошек', dat: 'взрослым кошкам', gen: 'для взрослых кошек' },
@@ -280,6 +280,7 @@ const slugify = (t) => String(t).toLowerCase().replace(/[а-яё]/g, (ch) => TR[
   for (const [id, g] of catalogEntries(generatedPrices)) {
     let p = products.find((x) => x.id === id)
     const c = g.card
+    const preserveProductRoute = p?.canonical_slug || p?.slug
     if (!p) {
       if (!c?.title || !g.weights?.length || !['cat', 'dog'].includes(g.pet_type)) continue
       p = { id, slug: c.slug || slugify(c.title) || id, kind: g.pet_type, age: 'adult', ageLabel: '', line: products[0]?.line || 'Wonderfur', taste: '', name: c.title, short: c.title.toLowerCase(), bg: '', text: '', more: '', composition: null, weights: [], fromCrmOnly: true }
@@ -291,7 +292,7 @@ const slugify = (t) => String(t).toLowerCase().replace(/[а-яё]/g, (ch) => TR[
     if (g.pet_type) p.kind = g.pet_type
     if (c) {
       set(p, 'name', c.title); set(p, 'short', c.short); set(p, 'line', c.line); set(p, 'taste', c.taste); set(p, 'age', c.age)
-      set(p, 'ageLabel', c.age_label); set(p, 'slug', c.slug); set(p, 'text', c.text); set(p, 'more', c.more)
+      set(p, 'ageLabel', c.age_label); if (!preserveProductRoute) set(p, 'slug', c.slug); set(p, 'text', c.text); set(p, 'more', c.more)
       set(p, 'catalogTitle', c.title); set(p, 'catalogIntro', c.text)
       set(p, 'foodType', c.food_type); set(p, 'shelfLife', c.shelf_life)
       if (c.composition_full || c.composition_top || Object.values(c.analysis || {}).some(Boolean)) {
@@ -301,11 +302,12 @@ const slugify = (t) => String(t).toLowerCase().replace(/[а-яё]/g, (ch) => TR[
         p.composition = { top: c.composition_top || base.top, full: c.composition_full || base.full, analysis }
       }
       if (c.hidden) p.hidden = true
-      const sec = SECTIONS[c.section]
-      if (sec && sec.kind === p.kind) {
-        p.section = c.section
-        p.age = sec.age
-        if (!String(c.age_label || '').trim()) p.ageLabel = sec.label
+      const validSections = [...new Set([c.section, ...(Array.isArray(c.segments) ? c.segments : [])])].filter((section) => SECTIONS[section]?.kind === p.kind)
+      if (validSections.length) {
+        p.sections = validSections
+        p.section = validSections[0]
+        p.age = SECTIONS[p.section].age
+        if (!String(c.age_label || '').trim()) p.ageLabel = SECTIONS[p.section].label
       }
     }
     if (g.images?.length) { p.images = g.images.map((f) => `img/crm/${f}`); photos[id] = BASE + p.images[0] }
@@ -314,6 +316,8 @@ const slugify = (t) => String(t).toLowerCase().replace(/[а-яё]/g, (ch) => TR[
   for (let i = products.length; i--;) if (products[i].hidden) products.splice(i, 1)
   for (const p of products) {
     if (!SECTIONS[p.section] || SECTIONS[p.section].kind !== p.kind) p.section = guessSection(p)
+    p.sections = [...new Set([p.section, ...(Array.isArray(p.sections) ? p.sections : [])])].filter((section) => SECTIONS[section]?.kind === p.kind)
+    if (p.section === 'sterile' && !p.sections.includes('cat-adult')) p.sections.unshift('cat-adult')
     if (!p.ageLabel) p.ageLabel = SECTIONS[p.section].label
   }
   // слаги должны быть уникальны внутри раздела — иначе две карточки на одном адресе
@@ -335,7 +339,7 @@ export const weightsText = (list) => {
   const ws = [...new Set(list.flatMap((p) => p.weights.map((w) => w.w)))].sort((a, b) => grams(a) - grams(b))
   return ws.length > 3 ? `от ${ws[0]} до ${ws[ws.length - 1]}` : andJoin(ws)
 }
-const sectionsOf = (kind) => Object.keys(SECTIONS).filter((k) => SECTIONS[k].kind === kind).map((k) => [k, products.filter((p) => p.section === k).length]).filter(([, n]) => n)
+const sectionsOf = (kind) => Object.keys(SECTIONS).filter((k) => SECTIONS[k].kind === kind).map((k) => [k, products.filter((p) => p.sections?.includes(k)).length]).filter(([, n]) => n)
 // «пять для стерилизованных, для котят и Urinary при МКБ струвитного типа»
 export const lineup = (kind) => andJoin(sectionsOf(kind).map(([k, n]) => (n > 1 ? `${WORD[n] || n} ${SECTIONS[k].many}` : SECTIONS[k].one)))
 // «стерилизованным, котятам и при МКБ струвитного типа»
@@ -360,21 +364,23 @@ const segWeights = (test) => weightsText(segOf(test))
 const seg = (o) => ({ ...o, get count() { return segOf(o.test).length }, get from() { return segFrom(o.test) }, get weights() { return segWeights(o.test) } })
 export const segments = {
   sterile: seg({ kind: 'cat', path: 'koshkam/sterilizovannym/', menu: 'Стерилизованным', story: 'стерилизованным', img: 'cat-sterile-turkey-lamb',
-    test: (p) => p.section === 'sterile', h1: 'Корм для стерилизованных кошек Wonderfur', what: 'для взрослых кошек, в том числе стерилизованных кошек и кастрированных котов' }),
+    test: (p) => p.sections?.includes('sterile') || (p.kind === 'cat' && p.age === 'adult' && /стерилиз/i.test(`${p.ageLabel || ''} ${p.name || ''}`)), h1: 'Корм для стерилизованных и взрослых нестерилизованных кошек Wonderfur', title: 'Корм для стерилизованных и взрослых кошек — купить в СПб', desc: '', what: 'для взрослых кошек, в том числе стерилизованных кошек и кастрированных котов' }),
   kitten: seg({ kind: 'cat', path: 'koshkam/kotyatam/', menu: 'Котятам', story: 'котятам', img: 'cat-kitten-turkey-chicken',
-    test: (p) => p.section === 'kitten', h1: 'Корм для котят Wonderfur', what: 'для котят' }),
+    test: (p) => p.sections?.includes('kitten'), h1: 'Корм для котят Wonderfur', what: 'для котят' }),
   urinary: seg({ kind: 'cat', path: 'koshkam/pri-mkb/', menu: 'При МКБ', story: 'при МКБ', img: 'cat-urinary',
-    test: (p) => p.section === 'urinary', h1: 'Корм Wonderfur Urinary для кошек при МКБ', what: 'для кошек с МКБ струвитного типа' }),
+    test: (p) => p.sections?.includes('urinary'), h1: 'Корм Wonderfur Urinary для кошек при МКБ', what: 'для кошек с МКБ струвитного типа' }),
   small: seg({ kind: 'dog', path: 'sobakam/melkim-porodam/', menu: 'Мелким породам', story: 'мелким породам', img: 'dog-small-chicken-potato',
-    test: (p) => p.section === 'small', h1: 'Корм для собак мелких пород Wonderfur', what: 'для взрослых собак мелких пород' }),
+    test: (p) => p.sections?.includes('small'), h1: 'Корм для собак мелких пород Wonderfur', what: 'для взрослых собак мелких пород' }),
   puppy: seg({ kind: 'dog', path: 'sobakam/shchenkam/', menu: 'Щенкам', story: 'щенкам', img: 'dog-puppy-turkey-rice',
-    test: (p) => p.section === 'puppy', h1: 'Корм для щенков Wonderfur', what: 'для щенков' }),
+    test: (p) => p.sections?.includes('puppy'), h1: 'Корм для щенков Wonderfur', what: 'для щенков' }),
   young: seg({ kind: '', path: 'kotyatam-i-shchenkam/', menu: 'Котятам и щенкам', img: 'cat-kitten-turkey-chicken',
     test: (p) => p.age === 'young', h1: 'Корм для котят и щенков Wonderfur', what: 'для котят и щенков' }),
 }
 for (const s of Object.values(segments)) {
-  s.title = `${s.h1} — купить в Санкт-Петербурге`
-  Object.defineProperty(s, 'desc', { get: () => `${s.h1}: ${s.count} ${s.count === 1 ? 'рецепт' : s.count < 5 ? 'рецепта' : 'рецептов'}, фасовки ${s.weights}. Цены от ${s.from} ₽, бесплатная доставка до пунктов 5Post в СПб.` })
+  s.title = s === segments.sterile ? 'Корм для стерилизованных и взрослых кошек — купить в СПб' : `${s.h1} — купить в Санкт-Петербурге`
+  Object.defineProperty(s, 'desc', { get: () => s === segments.sterile
+    ? `Рационы Wonderfur подходят стерилизованным и взрослым нестерилизованным кошкам. ${s.count} рецепта, цены от ${s.from} ₽. Бесплатная доставка в Санкт-Петербурге.`
+    : `${s.h1}: ${s.count} ${s.count === 1 ? 'рецепт' : s.count < 5 ? 'рецепта' : 'рецептов'}, фасовки ${s.weights}. Цены от ${s.from} ₽, бесплатная доставка до пунктов 5Post в СПб.` })
   Object.defineProperty(s, 'intro', { get: () => `Сухие корма Wonderfur ${s.what}: ${s.count} ${s.count === 1 ? 'рецепт' : s.count < 5 ? 'рецепта' : 'рецептов'} от российского завода КРОКЕТ, фасовки ${s.weights}. Цены от ${s.from} ₽. Бесплатная доставка до пунктов выдачи 5Post в Санкт-Петербурге.` })
 }
 export const minAll = minOf(products)
