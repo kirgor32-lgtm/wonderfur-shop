@@ -143,13 +143,14 @@ export function head(route) {
     }
     case 'product': {
       const k = kinds[p.kind]
-      const base = `${p.line}: ${p.short}`
-      const tasty = p.short.includes(p.taste.split(' ')[0].slice(0, 5)) ? base : `${base}, ${p.taste}`
+      const base = `${BRAND}: ${withoutBrand(p.short) || withoutBrand(p.name)}`
+      const tasteRoot = String(p.taste || '').split(' ')[0].slice(0, 5)
+      const tasty = tasteRoot && !base.toLowerCase().includes(tasteRoot.toLowerCase()) ? `${base}, ${p.taste}` : base
       title = `${(tasty + ' — купить в СПб').length <= 62 ? tasty : base} — купить в СПб`
-      desc = `${p.name} ${p.line}. Цена от ${minPrice(p)} ₽, фасовки ${p.weights.map((w) => w.w).join(', ')}. Бесплатная доставка до пунктов 5Post в Санкт-Петербурге.`
+      desc = `${productName(p)}. Цена от ${minPrice(p)} ₽, фасовки ${p.weights.map((w) => w.w).join(', ')}. Бесплатная доставка до пунктов 5Post в Санкт-Петербурге.`
       image = abs(p.images?.[0] || `img/p/${p.id}.webp`)
       type = 'product'
-      ld = [crumbs([['Главная', ''], [k.h1, k.path], [`${p.line} ${p.short}`, productPath(p)]]), productLd(p)]
+      ld = [crumbs([['Главная', ''], [k.h1, k.path], [productName(p), productPath(p)]]), productLd(p)]
       break
     }
     case 'blog':
