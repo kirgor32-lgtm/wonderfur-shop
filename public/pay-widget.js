@@ -1,4 +1,4 @@
-/*! pay-widget v1.0.0 | embeddable payment widget (SBP + cards) | built 2026-11-28 */
+/*! pay-widget v1.0.0 | embeddable payment widget (SBP + cards) | built 2026-12-07 */
 (function (global) {
 'use strict';
 // ---- src/qr.js ----
@@ -1039,7 +1039,7 @@ function createWidget(options, mountTarget) {
     },
 
     processing: function () {
-      return '<div class="pw-state"><div class="pw-spinner"></div><h3>Проводим оплату…</h3><p>Не закрывайте окно, это займёт несколько секунд.</p></div>';
+      return '<div class="pw-state"><div class="pw-spinner"></div><h3>Переводим на страницу оплаты…</h3><p>Не закрывайте окно, это займёт несколько секунд.</p></div>';
     },
 
     confirm: function () {
