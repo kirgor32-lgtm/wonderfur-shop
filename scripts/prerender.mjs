@@ -23,7 +23,7 @@ for (const r of list) {
 fs.writeFileSync(path.join(dist, '404.html'), page('__not-found__/'))
 
 const today = new Date().toISOString().slice(0, 10)
-const indexable = list.filter((r) => !['thanks', 'partners'].includes(r.type) && !['privacy', 'consent', 'terms'].includes(r.page))
+const indexable = list.filter((r) => !['thanks', 'partners'].includes(r.type) && r.seg !== 'young' && !['privacy', 'consent', 'terms'].includes(r.page))
 const prio = (r) => (r.type === 'home' ? '1.0' : r.type === 'kind' || r.type === 'segment' ? '0.9' : r.type === 'product' ? '0.8' : '0.5')
 fs.writeFileSync(path.join(dist, 'sitemap.xml'),
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -32,7 +32,7 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'),
 fs.writeFileSync(path.join(dist, 'robots.txt'),
   `User-agent: *\nAllow: /\nClean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid\n\nSitemap: ${SITE}/sitemap.xml\n`)
 fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify({
-  name: 'Wonderfur — корма для кошек и собак', short_name: 'Wonderfur', lang: 'ru', start_url: BASE, scope: BASE,
+  name: 'ЗооПолка — интернет-магазин кормов', short_name: 'ЗооПолка', lang: 'ru', start_url: BASE, scope: BASE,
   display: 'standalone', background_color: '#ffffff', theme_color: "#ffffff",
   icons: [
     { src: `${BASE}icons/icon-192.png`, sizes: '192x192', type: 'image/png' },

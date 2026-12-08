@@ -25,6 +25,7 @@ import { myOrders, sendCode, checkCode, channelNames, findAccount, saveAccount, 
 import AuthFlow, { PassInput, CallBox } from './AuthFlow'
 import { track, sendLead, crmEnabled, fetchOrderStatus } from './crm'
 import { pickupPointDelivery } from './pickup.js'
+import { verifiedReviews } from './reviews.js'
 import {
   BASE, contacts, seller, products, kinds, segments, searchHints, benefits, stats, checks, posts, contactTopics, faq, pages,
   productPath, minPrice, img, declaration, manufacturer, minAll, lineupAll, recipes,
@@ -119,9 +120,12 @@ function MessengerButtons({ className, stack }) {
 /* ---------------- логотип: тот же значок, что и иконка вкладки ---------------- */
 function Logo({ light, onClick }) {
   return (
-    <Link to="" onClick={onClick} className="flex shrink-0 flex-col items-start leading-none" aria-label="Wonderfur — на главную">
-      <span className={cn('text-[16px] font-black uppercase tracking-[0.04em] min-[360px]:text-[18px] min-[400px]:text-[22px] sm:text-[28px]', light && 'text-white')}>Wonderfur</span>
-      <span className={cn('mt-1 hidden text-[10px] font-medium uppercase tracking-[0.32em] sm:block', light ? 'text-white/60' : 'text-txt-2')}>корма для кошек и собак</span>
+    <Link to="" onClick={onClick} className="flex shrink-0 items-center gap-2.5 leading-none" aria-label="ЗооПолка — на главную">
+      <img src={`${BASE}favicon.svg`} alt="" className="size-9 shrink-0 sm:size-11" />
+      <span className="flex flex-col items-start">
+        <span className={cn('text-[16px] font-black tracking-[-0.03em] min-[360px]:text-[18px] min-[400px]:text-[22px] sm:text-[28px]', light && 'text-white')}>ЗооПолка</span>
+        <span className={cn('mt-1 hidden text-[10px] font-medium uppercase tracking-[0.24em] sm:block', light ? 'text-white/60' : 'text-txt-2')}>корма Wonderfur</span>
+      </span>
     </Link>
   )
 }
@@ -746,7 +750,7 @@ function SeoText() {
       <div className="max-w-[900px] text-[15px] leading-relaxed text-txt-2">
         <h2 className="mb-3 text-xl font-semibold text-ink">Сухой корм Wonderfur для кошек и собак в Санкт-Петербурге</h2>
         <p>
-          В интернет-магазине Wonderfur можно купить сухой корм для кошек и собак от российского завода КРОКЕТ: {kinds.cat.intro.split('. Бесплатная')[0]}. {kinds.dog.intro.split('. Бесплатная')[0]}.
+          В интернет-магазине «ЗооПолка» можно купить сухой корм Wonderfur для кошек и собак от российского завода КРОКЕТ: {kinds.cat.intro.split('. Бесплатная')[0]}. {kinds.dog.intro.split('. Бесплатная')[0]}.
           Доставка бесплатная: привезём заказ в пункт выдачи 5Post в Санкт-Петербурге — постамат или кассу «Пятёрочки» и «Перекрёстка».
         </p>
       </div>
@@ -839,6 +843,7 @@ function ProductPage({ p }) {
     if (item.right > viewport.right) strip.scrollLeft += item.right - viewport.right + 2
   }, [p, photoIndex])
   const related = products.filter((x) => x.kind === p.kind && x.id !== p.id)
+  const reviews = verifiedReviews[p.id] || []
   const specs = [
     p.taste && ['Вкус', p.taste],
     p.ageLabel && ['Для кого', p.ageLabel],
@@ -922,6 +927,22 @@ function ProductPage({ p }) {
           )}
         </div>
       </article>
+      {reviews.length > 0 && <section className="bg-gray-1 py-14">
+        <div className="wrap">
+          <h2 className="text-[26px] font-extrabold md:text-[32px]">Отзывы покупателей на других площадках</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-txt-2">Публикуем короткие выдержки из отзывов о точном товаре. Каждый отзыв ведёт на первоисточник, где можно проверить контекст. Ссылки проверены 8 декабря 2026 года.</p>
+          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((review) => <blockquote key={`${review.author}-${review.date}`} className="flex flex-col rounded-lg bg-white p-5">
+              <p className="text-[16px] leading-relaxed">«{review.text}»</p>
+              <footer className="mt-5 border-t border-gray-2 pt-4 text-sm">
+                <div className="font-bold">{review.author}</div>
+                <div className="mt-0.5 text-txt-2">{review.date}</div>
+                <a href={review.url} target="_blank" rel="noopener nofollow noreferrer" className="mt-3 inline-block font-semibold text-violet-dark underline underline-offset-4">Открыть отзыв на {review.source}</a>
+              </footer>
+            </blockquote>)}
+          </div>
+        </div>
+      </section>}
       <section className="py-14">
         <div className="wrap">
           <h2 className="text-[26px] font-extrabold md:text-[32px]">Другие корма {p.line}</h2>
@@ -972,7 +993,7 @@ function PostPage({ post }) {
       </article>
       {rel.length > 0 && <section className="py-14">
         <div className="wrap">
-          <h2 className="text-2xl font-extrabold">Корма по теме</h2>
+          <h2 className="text-2xl font-extrabold">Товары из каталога</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{rel.map((x) => <ProductCard key={x.id} p={x} />)}</div>
         </div>
       </section>}
@@ -1023,7 +1044,7 @@ function TextPage({ id, topic, setTopic }) {
       <>
         <Crumbs items={[[pg.h1, pg.path]]} />
         <section className="wrap pb-10 pt-4">
-          <SectionTitle as="h1" sub="Интернет-магазин кормов Wonderfur в Санкт-Петербурге. Отвечаем на вопросы о корме, заказе и доставке.">{pg.h1}</SectionTitle>
+          <SectionTitle as="h1" sub="ЗооПолка — интернет-магазин кормов Wonderfur в Санкт-Петербурге. Отвечаем на вопросы о корме, заказе и доставке.">{pg.h1}</SectionTitle>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <div className="rounded-lg bg-gray-1 p-6">
               <div className="text-sm text-txt-2">Телефон</div>
@@ -1170,7 +1191,7 @@ function Footer({ nav }) {
           <Link to={pages.consent.path} className="underline hover:text-white">Согласие на обработку данных</Link> ·{' '}
           <Link to={pages.terms.path} className="underline hover:text-white">Пользовательское соглашение</Link>
         </p>
-        <p>© 2026 Wonderfur, Санкт-Петербург.{' '}<button onClick={() => window.dispatchEvent(new Event('wf-cookies'))} className="underline hover:text-white">Настройки cookie</button></p>
+        <p>© 2026 ЗооПолка, Санкт-Петербург.{' '}<button onClick={() => window.dispatchEvent(new Event('wf-cookies'))} className="underline hover:text-white">Настройки cookie</button></p>
       </div>
     </footer>
   )
@@ -1583,7 +1604,7 @@ function Checkout() {
         st.setCheckout(false)
         let paid = false
         PW.open({
-          orderId: n, amount: st.totalWithDiscount, currency: 'RUB', description: `Заказ №${n} в магазине Wonderfur`,
+          orderId: n, amount: st.totalWithDiscount, currency: 'RUB', description: `Заказ №${n} в магазине ЗооПолка`,
           customerId: payCustomer(), backendUrl: PAY_API,
           onSuccess: () => { paid = true; finish(where, n) },
           onClose: () => { if (!paid) { try { sessionStorage.removeItem(THANKS_KEY) } catch {}; st.setCheckout(true) } },

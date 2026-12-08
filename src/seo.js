@@ -4,6 +4,7 @@ import { SITE, BASE, products, kinds, segments, pages, posts, faq, contacts, pro
 const abs = (p = '') => `${SITE}/${p}`
 const cut = (t, n) => (t.length <= n ? t : t.slice(0, t.lastIndexOf(' ', n - 1)).replace(/[,.:;—-]+$/, '') + '…')
 const OG_IMAGE = abs('og-image.jpg')
+const STORE = 'ЗооПолка'
 const BRAND = 'Wonderfur'
 const withoutBrand = (value) => String(value || '').trim().replace(/^(?:Wonderfur\s*)+/i, '').trim()
 const productName = (p) => `${BRAND} ${withoutBrand(p.name) || withoutBrand(p.short)}`.replace(/\s+/g, ' ').trim()
@@ -12,7 +13,8 @@ const articleImage = (p) => p?.image ? (/^https?:\/\//i.test(p.image) ? p.image 
 const org = {
   '@type': 'OnlineStore',
   '@id': abs('#store'),
-  name: 'Wonderfur — магазин кормов для кошек и собак',
+  name: 'ЗооПолка — интернет-магазин кормов для кошек и собак',
+  alternateName: STORE,
   url: abs(),
   logo: abs('icons/icon-512.png'),
   image: OG_IMAGE,
@@ -122,9 +124,9 @@ export function head(route) {
   let title, desc, ld = [], image = OG_IMAGE, type = 'website', robots = 'index, follow, max-image-preview:large'
   switch (route.type) {
     case 'home':
-      title = 'Wonderfur — сухой корм для кошек и собак | Купить в СПб'
+      title = 'ЗооПолка — купить корм Wonderfur в Санкт-Петербурге'
       desc = `Купить сухой корм Wonderfur для кошек, котят, собак и щенков в Санкт-Петербурге.${minAll === '—' ? '' : ` Цены от ${minAll} ₽.`} Бесплатная доставка в пункты 5Post.`
-      ld = [org, { '@type': 'WebSite', '@id': abs('#site'), url: abs(), name: 'Wonderfur — интернет-магазин кормов', alternateName: BRAND, inLanguage: 'ru-RU', publisher: { '@id': abs('#store') } }, listLd(products, 'Сухие корма Wonderfur для кошек и собак')]
+      ld = [org, { '@type': 'WebSite', '@id': abs('#site'), url: abs(), name: 'ЗооПолка — интернет-магазин кормов', alternateName: STORE, inLanguage: 'ru-RU', publisher: { '@id': abs('#store') } }, listLd(products, 'Сухие корма Wonderfur для кошек и собак')]
       break
     case 'kind': {
       const k = kinds[route.kind]
@@ -139,6 +141,7 @@ export function head(route) {
       title = s.title
       desc = s.desc
       ld = [crumbs([['Главная', ''], ...(s.kind ? [[kinds[s.kind].h1, kinds[s.kind].path]] : []), [s.h1, s.path]]), listLd(list, s.h1)]
+      if (route.seg === 'young') robots = 'noindex, follow'
       break
     }
     case 'product': {
@@ -154,12 +157,12 @@ export function head(route) {
       break
     }
     case 'blog':
-      title = pages.blog.title + ' | Wonderfur'
+      title = pages.blog.title + ' | ЗооПолка'
       desc = pages.blog.desc
       ld = [crumbs([['Главная', ''], ['Блог', pages.blog.path]])]
       break
     case 'post':
-      title = post.seoTitle || `${post.title} | Блог Wonderfur`
+      title = post.seoTitle || `${post.title} | ЗооПолка`
       desc = post.seoDescription || cut(`${post.text} ${post.body[0]?.text || ''}`.trim(), 160)
       image = articleImage(post)
       type = 'article'
@@ -168,7 +171,7 @@ export function head(route) {
       break
     case 'page': {
       const pg = pages[route.page]
-      title = `${pg.title} | Wonderfur`
+      title = `${pg.title} | ЗооПолка`
       desc = pg.desc
       ld = [crumbs([['Главная', ''], [pg.title, pg.path]])]
       if (route.page === 'faq') ld.push({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) })
@@ -177,17 +180,17 @@ export function head(route) {
       break
     }
     case 'partners':
-      title = 'Партнёры Wonderfur | Wonderfur'
-      desc = 'Партнёры Wonderfur.'
+      title = 'Партнёры ЗооПолки | ЗооПолка'
+      desc = 'Партнёры интернет-магазина ЗооПолка.'
       robots = 'noindex, follow'
       break
     case 'thanks':
-      title = 'Спасибо! | Wonderfur'
+      title = 'Спасибо! | ЗооПолка'
       desc = 'Заказ или заявка приняты.'
       robots = 'noindex, nofollow'
       break
     default:
-      title = 'Страница не найдена | Wonderfur'
+      title = 'Страница не найдена | ЗооПолка'
       desc = 'Такой страницы нет. Перейдите в каталог кормов Wonderfur.'
       robots = 'noindex, follow'
   }
@@ -207,7 +210,7 @@ export function headHtml(h) {
     h.hero ? `<link rel="preload" as="image" href="${BASE}hero-wonderfur-mobile.webp" media="(max-width: 639px)" type="image/webp" fetchpriority="high" />` : '',
     h.hero ? `<link rel="preload" as="image" href="${BASE}hero-wonderfur-desktop.webp" media="(min-width: 640px)" type="image/webp" fetchpriority="high" />` : '',
     `<meta property="og:type" content="${h.type}" />`,
-    `<meta property="og:site_name" content="${BRAND}" />`,
+    `<meta property="og:site_name" content="${STORE}" />`,
     `<meta property="og:locale" content="ru_RU" />`,
     `<meta property="og:title" content="${esc(h.title)}" />`,
     `<meta property="og:description" content="${esc(h.desc)}" />`,
