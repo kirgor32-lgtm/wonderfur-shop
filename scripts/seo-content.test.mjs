@@ -14,6 +14,8 @@ assert.match(data + app, /в том числе стерилизованным/, 
 assert.match(data, /related_products/, 'CRM-статьи поддерживают связанные товары')
 assert.match(app, /case 'post'/, 'маршрут статьи должен отрисовываться')
 assert.match(data + app, /related_categories/, 'статья поддерживает ссылки на разделы')
+assert.match(data, /articleBlocks/, 'текст статьи поддерживает заголовки, списки и внутренние ссылки')
+assert.match(app, /block\.type === 'h3'[\s\S]*?<h3/, 'подзаголовки статьи выводятся как HTML h3')
 assert.match(fetcher, /ARTICLES_OUT/, 'сборка сохраняет статьи из CRM')
 assert.match(fetcher, /articlesUrl/, 'CRM articles endpoint подключён к источнику')
 assert.match(prerender, /routes\(\)/, 'prerender получает список маршрутов')

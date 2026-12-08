@@ -960,15 +960,22 @@ function PostPage({ post }) {
         <span className="rounded-full bg-gray-1 px-2.5 py-0.5 text-xs lowercase">{post.tag}</span>
         <h1 className="mt-4 text-[30px] font-extrabold leading-tight tracking-tight md:text-[42px]">{post.title}</h1>
         <p className="mt-4 text-lg text-txt-2">{post.text}</p>
-        <div className="mt-6 space-y-4 text-[17px] leading-relaxed">{post.body.map((t) => <p key={t}>{t}</p>)}</div>
+        {post.image && <img src={post.image} alt="" className="mt-6 aspect-[16/9] w-full rounded-lg object-cover" />}
+        <div className="mt-6 space-y-4 text-[17px] leading-relaxed">{post.body.map((block, i) => {
+          if (block.type === 'h2') return <h2 key={i} className="pt-4 text-2xl font-extrabold leading-tight">{block.text}</h2>
+          if (block.type === 'h3') return <h3 key={i} className="pt-4 text-xl font-extrabold leading-tight">{block.text}</h3>
+          if (block.type === 'ul') return <ul key={i} className="list-disc space-y-2 pl-6">{block.items.map((item) => <li key={item}>{item}</li>)}</ul>
+          if (block.type === 'link') return <p key={i}><Link to={block.href.replace(/^\//, '')} className="font-semibold underline underline-offset-4">{block.text}</Link></p>
+          return <p key={i}>{block.text}</p>
+        })}</div>
         {categoryLinks.length > 0 && <div className="mt-8 flex flex-wrap gap-2">{categoryLinks.map(([title, path]) => <Link key={path} to={path} className="rounded-full bg-gray-1 px-4 py-2 text-sm font-semibold">{title}</Link>)}</div>}
       </article>
-      <section className="py-14">
+      {rel.length > 0 && <section className="py-14">
         <div className="wrap">
           <h2 className="text-2xl font-extrabold">Корма по теме</h2>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">{rel.map((x) => <ProductCard key={x.id} p={x} />)}</div>
         </div>
-      </section>
+      </section>}
     </>
   )
 }

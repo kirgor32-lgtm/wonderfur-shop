@@ -422,6 +422,15 @@ export const checks = [
   })(),
 ]
 
+const articleBlocks = (body) => String(body).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).map((text) => {
+  if (/^###\s+/.test(text)) return { type: 'h3', text: text.replace(/^###\s+/, '') }
+  if (/^##\s+/.test(text)) return { type: 'h2', text: text.replace(/^##\s+/, '') }
+  if (text.split('\n').every((line) => /^-\s+/.test(line))) return { type: 'ul', items: text.split('\n').map((line) => line.replace(/^-\s+/, '')) }
+  const link = text.match(/^\[([^\]]+)\]\((\/[^)]+)\)$/)
+  if (link) return { type: 'link', text: link[1], href: link[2] }
+  return { type: 'p', text }
+})
+
 export const posts = generatedArticles.filter((a) => a.slug && a.title && a.body).map((a) => ({
   slug: a.slug, tag: 'питание', title: a.title, text: a.excerpt || '', image: a.image || '',
   seoTitle: a.seo_title || '', seoDescription: a.seo_description || '', publishedAt: a.published_at || null,
@@ -429,7 +438,7 @@ export const posts = generatedArticles.filter((a) => a.slug && a.title && a.body
   related_categories: Array.isArray(a.related_categories) ? a.related_categories : [],
   tone: 'bg-[#f2f2f2]', img: 'cat-sterile-turkey-lamb',
   rel: Array.isArray(a.related_products) ? a.related_products : [],
-  body: String(a.body).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean),
+  body: articleBlocks(a.body),
 }))
 
 export const contactTopics = [

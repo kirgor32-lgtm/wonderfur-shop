@@ -160,7 +160,7 @@ export function head(route) {
       break
     case 'post':
       title = post.seoTitle || `${post.title} | Блог Wonderfur`
-      desc = post.seoDescription || cut(`${post.text} ${post.body[0] || ''}`.trim(), 160)
+      desc = post.seoDescription || cut(`${post.text} ${post.body[0]?.text || ''}`.trim(), 160)
       image = articleImage(post)
       type = 'article'
       ld = [crumbs([['Главная', ''], ['Блог', pages.blog.path], [post.title, `blog/${post.slug}/`]]),
