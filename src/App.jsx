@@ -121,7 +121,7 @@ function MessengerButtons({ className, stack }) {
 function Logo({ light, onClick }) {
   return (
     <Link to="" onClick={onClick} className="flex shrink-0 items-center gap-2.5 leading-none" aria-label="ЗооПолка — на главную">
-      <img src={`${BASE}favicon.svg`} alt="" className="size-9 shrink-0 sm:size-11" />
+      <img src={`${BASE}zoopolka-e7bcba59b5.png`} alt="" className="size-9 shrink-0 sm:size-11" />
       <span className="flex flex-col items-start">
         <span className={cn('text-[16px] font-black tracking-[-0.03em] min-[360px]:text-[18px] min-[400px]:text-[22px] sm:text-[28px]', light && 'text-white')}>ЗооПолка</span>
         <span className={cn('mt-1 hidden text-[10px] font-medium uppercase tracking-[0.24em] sm:block', light ? 'text-white/60' : 'text-txt-2')}>корма Wonderfur</span>
