@@ -858,8 +858,8 @@ function ProductPage({ p }) {
     <>
       <Crumbs items={[[k.menu, k.path], [cap(p.short), productPath(p)]]} />
       <article className="wrap grid gap-8 pb-14 pt-5 md:grid-cols-[1fr_1.05fr] lg:gap-14">
-        <div className="min-w-0">
-        <div className={cn('relative flex h-[360px] items-center justify-center rounded-lg p-6 md:h-[520px]', p.bg)}>
+        <div className="min-w-0 md:sticky md:top-[172px] md:self-start lg:top-[184px]">
+                <div className={cn('relative flex h-[360px] items-center justify-center rounded-lg p-6 md:h-[clamp(150px,calc(100dvh_-_280px),520px)]', p.bg)}>
           <img src={gal[photoIndex] || img(p.id)} {...IMG} fetchPriority="high" alt={`Упаковка ${p.line} — ${p.short}, ${p.taste}`} className="h-full w-auto object-contain" />
           <FavBtn faved={st.fav.includes(p.id)} onClick={() => st.toggleFav(p.id)} className="right-4 top-4 sm:right-4 sm:top-4" />
         </div>
