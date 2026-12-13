@@ -880,6 +880,7 @@ function ProductPage({ p }) {
         <div className="flex flex-col">
           <span className="text-sm font-bold text-violet-dark">{p.line}</span>
           <h1 className="mt-2 text-[28px] font-extrabold leading-[1.1] tracking-tight md:text-[36px]">{p.name}</h1>
+          {reviews.length > 0 && <a className="mt-2 w-fit py-2 text-sm font-semibold underline underline-offset-4" href="#product-reviews">Отзывы ({reviews.length})</a>}
           <p className="mt-4 text-[17px] leading-relaxed text-txt-2">{p.text}</p>
           {p.section === 'sterile' && <p className="mt-3 rounded-lg bg-gray-1 p-4 text-[15px] leading-relaxed text-txt-2">Подходит взрослым кошкам, в том числе стерилизованным и кастрированным. Товар представлен одной карточкой и доступен как в общем каталоге для кошек, так и в подборке после стерилизации.</p>}
           <div className="mt-6 text-sm text-txt-2">Фасовка</div>
@@ -927,19 +928,19 @@ function ProductPage({ p }) {
           )}
         </div>
       </article>
-      {reviews.length > 0 && <section className="bg-gray-1 py-14">
+      {reviews.length > 0 && <section id="product-reviews" aria-labelledby="product-reviews-heading" className="scroll-mt-24 py-10">
         <div className="wrap">
-          <h2 className="text-[26px] font-extrabold md:text-[32px]">Отзывы покупателей на других площадках</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-txt-2">Публикуем короткие выдержки из отзывов о точном товаре. Каждый отзыв ведёт на первоисточник, где можно проверить контекст. Ссылки проверены 8 декабря 2026 года.</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {reviews.map((review) => <blockquote key={`${review.author}-${review.date}`} className="flex flex-col rounded-lg bg-white p-5">
-              <p className="text-[16px] leading-relaxed">«{review.text}»</p>
-              <footer className="mt-5 border-t border-gray-2 pt-4 text-sm">
-                <div className="font-bold">{review.author}</div>
-                <div className="mt-0.5 text-txt-2">{review.date}</div>
-                <a href={review.url} target="_blank" rel="noopener nofollow noreferrer" className="mt-3 inline-block font-semibold text-violet-dark underline underline-offset-4">Открыть отзыв на {review.source}</a>
-              </footer>
-            </blockquote>)}
+          <h2 id="product-reviews-heading" className="text-[26px] font-extrabold md:text-[32px]">Отзывы покупателей <span className="text-txt-2">({reviews.length})</span></h2>
+          <div className="mt-4 max-w-3xl divide-y divide-gray-2">
+            {reviews.map((review) => <article key={`${review.author}-${review.date}`} className="py-5">
+              <h3 className="font-bold">{review.author}</h3>
+              <p className="mt-1 text-sm text-txt-2">{review.date} · {review.source}</p>
+              {Number.isInteger(review.rating) && review.rating >= 1 && review.rating <= 5 && <p className="mt-2 text-amber-600" aria-label={`Оценка: ${review.rating} из 5`}>{'★'.repeat(review.rating)}{'☆'.repeat(5-review.rating)}</p>}
+              {review.pros && <p className="mt-3"><strong>Достоинства:</strong> {review.pros}</p>}
+              {review.cons && <p className="mt-3"><strong>Недостатки:</strong> {review.cons}</p>}
+              <blockquote className="mt-3 text-[16px] leading-relaxed">{review.text}</blockquote>
+              {review.photos?.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{review.photos.map(src => <img key={src} src={src} loading="lazy" alt="Фото к отзыву" className="w-32 max-w-full rounded-lg" />)}</div>}
+            </article>)}
           </div>
         </div>
       </section>}
