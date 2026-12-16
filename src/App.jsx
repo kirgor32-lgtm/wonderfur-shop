@@ -1498,7 +1498,7 @@ function LoyaltyBox() {
       {st.bonusBalance > 0 && (
         <div className="rounded-lg border border-gray-2 px-3 py-2.5 text-[14px]">
           <label className="flex cursor-pointer items-center justify-between gap-3">
-            <span className="min-w-0"><b>Применить бонусы</b><span className="block text-[13px] text-txt-2">На счёте {st.bonusBalance} {bonusWord(st.bonusBalance)} · 1 бонус = 1 ₽</span><span className="block text-[13px] text-txt-2">Бонусами можно оплатить весь заказ, кроме {st.loyalty.minPay ?? 1} ₽</span></span>
+            <span className="min-w-0"><b>Применить бонусы</b><span className="block text-[13px] text-txt-2">На счёте {st.bonusBalance} {bonusWord(st.bonusBalance)} · 1 бонус = 1 ₽</span><span className="block text-[13px] text-txt-2">{st.promo?.bonusCompatible === false ? 'Этот промокод нельзя совмещать с бонусами' : `Бонусами можно оплатить весь заказ, кроме ${st.loyalty.minPay ?? 1} ₽`}</span></span>
             <button type="button" role="switch" aria-checked={st.bonusOn} aria-label="Применить бонусы" onClick={() => st.setBonusOn(!st.bonusOn)} disabled={st.bonusMax <= 0}
               className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40', st.bonusOn ? 'bg-violet-dark' : 'bg-gray-300')}>
               <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform', st.bonusOn && 'translate-x-5')} />

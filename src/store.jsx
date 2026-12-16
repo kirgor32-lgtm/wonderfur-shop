@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { products } from './data'
 import { track, sendOrder, reserveOrder as reserveCrmOrder, checkPromo, crmEnabled, fetchLoyalty } from './crm'
 import { getSession } from './auth'
+import { bonusLimitForPromo } from './promo-bonus.mjs'
 
 const Ctx = createContext(null)
 export const useStore = () => useContext(Ctx)
@@ -84,7 +85,7 @@ export function StoreProvider({ children }) {
       const r = await checkPromo(code, phone)
       if (r) {
         if (!r.ok) return { ok: false, msg: r.msg }
-        setPromo({ code: r.code, kind: r.kind, value: r.value, firstOrder: r.firstOrder })
+        setPromo({ code: r.code, kind: r.kind, value: r.value, firstOrder: r.firstOrder, bonusCompatible: r.bonusCompatible })
         return { ok: true }
       }
       if (!firstOrderEligible) return { ok: false, msg: 'Промокод действует только на первый заказ' }
@@ -101,7 +102,7 @@ export function StoreProvider({ children }) {
     const promoDiscount = !promoOk ? 0 : promo.kind === 'fixed' ? Math.min(afterClient, promo.value) : Math.round(afterClient * promo.value / 100)
     const discount = clientDiscount + promoDiscount
     const bonusBalance = loyalty?.bonus || 0
-    const bonusMax = Math.max(0, Math.min(bonusBalance, total - discount - (loyalty?.minPay ?? 1))) // бонусами — весь заказ, кроме 1 ₽
+    const bonusMax = bonusLimitForPromo({ bonus: bonusBalance, total, discount, minPay: loyalty?.minPay ?? 1, promo: promoOk ? promo : null })
     const bonusSpent = bonusOn ? Math.min(bonusWant, bonusMax) : 0
     const totalWithDiscount = total - discount - bonusSpent
     const bonusEarn = loyalty ? Math.floor(totalWithDiscount * (loyalty.accrualPct || 5) / 100) : 0
