@@ -1139,12 +1139,14 @@ function ThanksPage({ nav }) {
 
 function NotFound() {
   return (
-    <section className="wrap py-24 text-center">
-      <h1 className="text-[40px] font-extrabold">Страница не найдена</h1>
-      <p className="mt-3 text-lg text-txt-2">Такой страницы нет. Возможно, адрес изменился.</p>
+    <section className="wrap flex min-h-[420px] flex-col items-center justify-center py-16 text-center sm:min-h-[500px]">
+      <div aria-hidden="true" className="text-[clamp(96px,22vw,180px)] font-extrabold leading-none tracking-[-0.09em] text-sun">404</div>
+      <h1 className="mt-5 text-[30px] font-extrabold leading-tight sm:text-[40px]">Страница не найдена</h1>
+      <p className="mt-3 max-w-[440px] text-base text-txt-2 sm:text-lg">Похоже, ссылка устарела или в адресе ошибка. Давайте вернёмся к кормам для питомцев.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link to={kinds.cat.path} className={cn(inkBtn, 'flex items-center')}>Корм для кошек</Link>
-        <Link to={kinds.dog.path} className={cn(inkBtn, 'flex items-center')}>Корм для собак</Link>
+        <Link to="" className={cn(inkBtn, 'flex items-center')}>На главную</Link>
+        <Link to={kinds.cat.path} className={cn(inkBtn, 'flex items-center border border-ink bg-white text-ink hover:bg-gray-1')}>Корм для кошек</Link>
+        <Link to={kinds.dog.path} className={cn(inkBtn, 'flex items-center border border-ink bg-white text-ink hover:bg-gray-1')}>Корм для собак</Link>
       </div>
     </section>
   )
